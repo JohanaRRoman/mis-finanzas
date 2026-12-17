@@ -1290,6 +1290,14 @@ function verSaldos(){
 .xbox table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
 .xbox td,.xbox th{border:1px solid #f4a3c0;padding:7px;text-align:right}
 .xbox td:first-child,.xbox th:first-child{text-align:left}
+
+/* ===== v11: en celular el resumen rosa NO queda flotante (tapaba los pagos) ===== */
+@media (max-width:700px){
+ .dic .dtop{position:static!important;grid-template-columns:minmax(0,1fr)}
+ .dic .dtt,.dic .dtop .dtt{position:static!important}
+ .dic .dtop .acc{flex-direction:row;flex-wrap:wrap}
+ .dic .dtop .acc .pl{flex:1 1 auto}
+}
 </style>
 <input type="file" id="xf" accept=".json" hidden>
 <script>
