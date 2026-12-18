@@ -745,7 +745,7 @@ function dicYa(R){
   const f=k[0]==='f'?D.fin.find(y=>String(y.id)===k.slice(2)):null,n=o?o.n:(f?f.n||'Sin nombre':u.c);
   const saldo=o&&k[0]==='f'&&o.sal?'Falta '+fm(o.sal)+' · ':'';
   const y={k:'y:'+k,n,sub:saldo+'Pagado este mes '+fm(m)+(L.length>1?' ('+L.length+' pagos)':''),def:m,g:o?o.g:(f?(esDeuda(f)?0:1):2),sal:0,ya:u};
-  if(libre)R[i]=y;else R.push(y)})}
+  if(libre){y.last=o.last;R[i]=y}else R.push(y)})}
 const dicVal=r=>{if(r.ya)return r.def;const s=DC()[r.k];return s&&s.v!=null?s.v:r.def};
 const dicOn=r=>!!r.ya||!!(DC()[r.k]&&DC()[r.k].c);
 function dicRes(){const R=dicBuild(),m=R.filter(dicOn).reduce((a,r)=>a+dicVal(r),0);return R.length+' pagos'+(m?' · marcados '+fm(m):'')}
@@ -783,11 +783,11 @@ function dicLista(){const e=$('#dls');if(!e)return;
 function dicC(i,c){const k=DICR[i].k;DC()[k]=DC()[k]||{};DC()[k].c=c?1:0;save();dicTot()}
 function dicV(i,el){const k=DICR[i].k,n=num(el.value);el.value=n?mil(n):'';DC()[k]=DC()[k]||{};DC()[k].v=n;save();dicTot();try{dicEsUp()}catch(e){}}
 /* v14: más de un pago de la misma deuda en el mismo mes (ej. quincena + prima) */
-const dicBtn=(r,i,rg)=>{if(r.k[0]!=='f')return'';let h='';
+const dicBtn=(r,i,rg)=>{if(r.k.replace(/^y:/,'')[0]!=='f')return'';let h='';
  if(r.ex&&r.last&&!rg)h+=`<button type="button" class="lkb" onclick="event.preventDefault();event.stopPropagation();dicDel(${i})">✖ Quitar este pago</button>`;
  if(r.last)h+=`<button type="button" class="lkb" onclick="event.preventDefault();event.stopPropagation();dicAdd(${i})">➕ Otro pago este mes</button>`;
  return h?`<small class="sg">${h}</small>`:''};
-function dicAdd(i){const r=DICR[i];if(!r||r.k[0]!=='f')return;const b=r.k.split('~')[0];let n=2;while(DC()[b+'~'+n])n++;DC()[b+'~'+n]={x:1};save();draw()}
+function dicAdd(i){const r=DICR[i];if(!r)return;const kk=r.k.replace(/^y:/,'');if(kk[0]!=='f')return;const b=kk.split('~')[0];let n=2;while(DC()[b+'~'+n])n++;DC()[b+'~'+n]={x:1};save();draw()}
 function dicDel(i){const r=DICR[i];if(!r||!r.ex||dicRegK(r.k))return;const e=DC()[r.k];if(e&&e.img){try{imDel(e.img)}catch(x){}}delete DC()[r.k];save();draw()}
 function dicAll(b){DICR.forEach((r,i)=>{if(dicRegK(r.k))return;DC()[r.k]=DC()[r.k]||{};const on=b&&!dicLkd(r)&&!(r.ex&&!dicVal(r))?1:0;DC()[r.k].c=on;const c=$('#dc'+i);if(c)c.checked=!!on});save();dicTot()}
 
