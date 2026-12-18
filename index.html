@@ -686,7 +686,7 @@ function kpis(R){
  <div><small>Pagado en ${MES[+kp.slice(5)-1]}</small><b>${fm(pm)}</b><em>Mes pasado</em></div></div>`}
 function home(){
  const R=D.fin.map(infoDeuda);
- return kpis(R)+`<div class="tb"><input placeholder="🔎 Buscar persona o entidad (ej. Yenny)" value="${esc(dq)}" oninput="dq=this.value;ixD()"><button class="pl" id="vp" onclick="vp=!vp;ixD()"></button></div>`+
+ return kpis(R)+saldosInline()+`<div class="tb"><input placeholder="🔎 Buscar persona o entidad (ej. Yenny)" value="${esc(dq)}" oninput="dq=this.value;ixD()"><button class="pl" id="vp" onclick="vp=!vp;ixD()"></button></div>`+
  (D.fin.length?'':`<div class="vac">Aún no se han cargado tus deudas y préstamos.<br>Pulsa «📥 Traer del Planificador» o abre el ☰ Índice y entra a Deudas o Préstamos para crear una.</div>`)+
  (q?lista(()=>true):'')+`<div id="il"></div>`}
 function secDP(){
@@ -968,7 +968,7 @@ function fichaD(r,nPend){
  <div><small>Por saldar</small><b>${nPend}</b><em>préstamo(s)</em></div>
  <div><small>Último pago</small><b>${r.ul?fd(r.ul):'—'}</b></div></div>
  ${r.tot?`<div class="hp"><div><i style="width:${pc.toFixed(0)}%"></i></div><span>${pc.toFixed(0)}%</span></div>`:''}</div>
- <div class="chips"><button onclick="setNC(${id})">🔢 ${cu}</button><button onclick="setVC(${id})">💵 Cuota: ${x.vc>0?fm(x.vc):'definir'}</button>
+ <div class="chips"><button onclick="setNC(${id})">🔢 ${cu}</button><button onclick="setVC(${id})">💵 Cuota: ${x.vc>0?fm(x.vc):'definir'}</button><button style="color:#c0152f" onclick="delDeuda(${id})">🗑 Eliminar</button>
  ${fac?`<button onclick="document.getElementById('fcim').classList.toggle('big')">🧾 Ver factura</button><label>Cambiar<input type="file" accept="image/*" hidden onchange="subirFac(${id},this)"></label><button onclick="quitarFac(${id})">Quitar</button>`:`<label>🧾 Anexar factura<input type="file" accept="image/*" hidden onchange="subirFac(${id},this)"></label><button onclick="pegarFac(${id})">📋 Pegar factura</button>`}
  <span class="sep"></span><button onclick="pegar(null)">📩 Pegar aviso${nav?' ('+nav+')':''}</button><label>📷 Subir aviso<input type="file" accept="image/*" hidden onchange="subirAv(${id},this)"></label></div>`+
  (fac?`<img id="fcim" class="fcim" data-img="${esc(fac)}" alt="factura" onclick="this.classList.toggle('big')">`:'')}
@@ -1265,6 +1265,27 @@ $('#rf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
 draw();
 </script><script>
+/* v88: listado "Saldo total que falta" fijo en el Inicio (seleccionar, Mi prima, Te queda) */
+var SV={s:{},p:''};
+function svRows(){return D.fin.map(infoDeuda).filter(r=>r.saldo>0).sort((a,b)=>a.saldo-b.saldo)}
+function saldosInline(){
+ const R=svRows(),tot=R.reduce((a,r)=>a+r.saldo,0);
+ const ids=new Set(R.map(r=>String(r.x.id)));Object.keys(SV.s).forEach(k=>{if(!ids.has(k))delete SV.s[k]});
+ const rows=R.length?R.map((r,i)=>'<div class="svr'+(SV.s[r.x.id]?' on':'')+'" data-sv="'+esc(String(r.x.id))+'"><span>'+(i+1)+'</span><span>'+esc(r.x.n||'Sin nombre')+'</span><b>'+fm(r.saldo)+'</b></div>').join(''):'<p class="vac">No hay saldos pendientes 🎉</p>';
+ return '<details class="svp" id="svp" open><summary>📋 Saldo total que falta · de menor a mayor</summary><div class="svb">'+rows
+ +'<div class="svr svt"><span></span><span>Total a pagar</span><b>'+fm(tot)+'</b></div>'
+ +'<div class="svr svs"><span></span><span id="svn">Seleccionado (0)</span><b id="svss">$ 0</b></div>'
+ +'<label class="svr"><span>🎁</span><span>Mi prima</span><input id="svpr" inputmode="numeric" placeholder="$ 0" value="'+esc(SV.p)+'"></label>'
+ +'<div class="svr svq"><span></span><span id="svl">Te queda</span><b id="svq">—</b></div></div></details>'}
+function svUpd(){
+ const R=svRows(),sel=R.filter(r=>SV.s[r.x.id]),s=sel.reduce((a,r)=>a+r.saldo,0),n=+String(SV.p).replace(/\D/g,''),d=n-s;
+ const g=i=>document.getElementById(i);if(!g('svn'))return;
+ g('svn').textContent='Seleccionado ('+sel.length+')';g('svss').textContent=fm(s);
+ g('svl').textContent=n&&d<0?'⚠ Te faltan':'Te queda';g('svq').textContent=n?fm(Math.abs(d)):'—';g('svq').style.color=n&&d<0?'#c0152f':'#157347'}
+document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('#svp [data-sv]');if(!w)return;
+ const id=w.dataset.sv;if(SV.s[id]){delete SV.s[id];w.classList.remove('on')}else{SV.s[id]=1;w.classList.add('on')}svUpd()});
+document.addEventListener('input',e=>{if(e.target.id!=='svpr')return;
+ const n=+e.target.value.replace(/\D/g,'');e.target.value=n?n.toLocaleString('es-CO'):'';SV.p=e.target.value;svUpd()});
 function verSaldos(){
  const R=D.fin.map(infoDeuda).filter(r=>r.saldo>0).sort((a,b)=>a.saldo-b.saldo),tot=R.reduce((a,r)=>a+r.saldo,0);
  const o=document.createElement('div');o.id='vsal';
@@ -1287,8 +1308,20 @@ function verSaldos(){
   const w=e.target.closest('[data-i]');if(!w)return;const i=+w.dataset.i;
   if(sel.has(i)){sel.delete(i);w.style.background=''}else{sel.add(i);w.style.background='#b9ead0'}cal()};
  document.body.appendChild(o)}
+try{if(typeof v!=='undefined'&&v==='home'){draw();svUpd()}}catch(x){}
 </script>
 <style>
+.svp{background:#fff;border:1.5px solid var(--bd);border-radius:14px;margin:8px 0;padding:6px 10px;max-width:340px;font-size:12.5px;box-shadow:0 2px 8px rgba(120,20,60,.12)}
+.svp>summary{cursor:pointer;font-weight:800;padding:4px 0;list-style:none;font-size:13px}
+.svp>summary::-webkit-details-marker{display:none}
+.svr{display:grid;grid-template-columns:20px 1fr auto;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #f4d3df;cursor:pointer;border-radius:6px}
+.svr b{text-align:right}
+.svr.on{background:#b9ead0}
+.svr.svt{background:#fde6ee;font-weight:800;border-radius:8px;margin-top:6px;cursor:default}
+.svr.svs{background:#d9f2e4;font-weight:800;border-radius:8px;margin-top:6px;cursor:default}
+.svr.svq{font-weight:800;border:0;cursor:default}
+label.svr{cursor:default}
+.svr input{width:100%;box-sizing:border-box;text-align:right;font:inherit;border:1px solid #e7a9c0;border-radius:6px;padding:3px 6px}
 .xbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .xbar .pl,.xbox .pl{width:100%;min-height:38px;padding:7px 8px}
 @media(max-width:480px){.xbar{grid-template-columns:1fr 1fr}}
