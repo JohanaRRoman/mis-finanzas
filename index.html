@@ -612,7 +612,7 @@ const SL=[['sa','Antes de pagar'],['sd','Después de pagar'],['sp','Soporte de p
 function hoy(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D&&Array.isArray(D.e)?D:{e:[],del:[]};D.fin=D.fin||[];D.tot=D.tot||{};D.pag=D.pag||{};D.pen=D.pen||[];D.ovr=D.ovr||{};D.xf=D.xf||[];D.dic=D.dic||{};D.dicEs=D.dicEs||{};D.av=D.av||{};D.v0=D.v0||{};D.fac=D.fac||{};D.mpg=D.mpg||{};
-let nf=null,pf=null;let fs={};const FSL=[['sa','🧾 Deuda / saldo'],['sd','📄 Factura'],['sp','✅ Soporte de pago'],['sx','📎 Otra captura']];
+let vtd=false,nf=null,pf=null;let fs={};const FSL=[['sa','🧾 Deuda / saldo'],['sd','📄 Factura'],['sp','✅ Soporte de pago'],['sx','📎 Otra captura']];
 let vl={},v='home',dv=null,dq='',vp=false,mes=hoy().slice(0,7),q='',ed=null,tp='out',pd=null,np={},fa=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D));try{parent.finCambio&&parent.finCambio()}catch(e){}try{window.nubeCambio&&window.nubeCambio()}catch(e){}}catch(e){alert('No se pudo guardar en este navegador.')}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -780,8 +780,25 @@ function dicLista(){const e=$('#dls');if(!e)return;
  +`<div class="rsb pe"><div class="rsh"><b>⏳ No pagado</b><span>${fm(sP)}</span></div><small>${cu(pe)}</small>${pe.length?'<ul>'+pe.map(o=>li(o,'pe')).join('')+'</ul>':'<span class="lbe">¡Todo está pagado!</span>'}</div>`
  +`<div class="rsf"><span>Si pagaras todo</span><span>${fm(sO+sP)}</span></div><button type="button" class="pl fu" style="display:block;width:100%;margin:8px 0 0" onclick="verSaldos()">📋 Saldos de menor a mayor</button></div>`;
  try{fitDic()}catch(x){}}
-function dicC(i,c){const k=DICR[i].k;DC()[k]=DC()[k]||{};DC()[k].c=c?1:0;save();dicTot()}
-function dicV(i,el){const k=DICR[i].k,n=num(el.value);el.value=n?mil(n):'';DC()[k]=DC()[k]||{};DC()[k].v=n;save();dicTot();try{dicEsUp()}catch(e){}}
+/* v134: marcar un pago lo registra solo en el proveedor; desmarcar lo quita */
+function dicAuto(r){const k=r.k,v=dicVal(r);if(!(v>0)||k[0]==='y')return false;
+ const ff=hoy().slice(0,7)===DM?hoy():DM+'-01',ob='Marcado en Pagos de '+nm(DM).toLowerCase(),oid='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);let o;
+ if(k[0]==='f'){const id=k.slice(2).split('~')[0],x=D.fin.find(y=>String(y.id)===id);if(!x)return false;const cs=cuSug(x.id);
+  o={id:oid,t:'out',f:ff,c:'Pago a '+(x.n||'Sin nombre'),cat:esDeuda(x)?CO[8]:CO[9],m:v,ob,mp:'',pid:x.id};if(cs.nc){o.cu=cs.cu;o.nc=cs.nc}}
+ else{const pv=D.e.find(e=>esG(e)&&e.c===r.n&&mo(e.f)===mas(DM,-1));o={id:oid,t:'out',f:ff,c:r.n,cat:pv?pv.cat:CO[10],m:v,ob}}
+ const s=DC()[k]=DC()[k]||{};s.v=v;s.c=1;s.reg=oid;s.auto=1;D.e.push(o);return true}
+function dicUnreg(k){const s=DC()[k],e=s&&D.e.find(x=>x.id===s.reg);
+ if(e){if(SL.some(([z])=>e[z])&&!confirm('Este pago tiene soportes adjuntos. ¿Quitarlo igual?')){s.c=1;return false}
+  SL.forEach(([z])=>imDel(e[z]));D.e.splice(D.e.indexOf(e),1)}
+ delete s.reg;delete s.auto;return true}
+function dicC(i,c){const r=DICR[i];if(!r)return;const k=r.k;DC()[k]=DC()[k]||{};DC()[k].c=c?1:0;
+ if(c){if(!dicRegK(k)&&dicVal(r)>0&&dicAuto(r)){save();draw();return}}
+ else if(DC()[k].auto){dicUnreg(k);save();draw();return}
+ save();dicTot()}
+function dicVC(i,el){const r=DICR[i];if(!r)return;const k=r.k,s=DC()[k]||{};
+ if(s.auto&&!(num(el.value)>0)){dicUnreg(k);s.c=1;save();draw();return}
+ if(dicOn(r)&&!dicRegK(k)&&dicVal(r)>0&&dicAuto(r)){save();draw()}}
+function dicV(i,el){const k=DICR[i].k,n=num(el.value);el.value=n?mil(n):'';DC()[k]=DC()[k]||{};DC()[k].v=n;{const s=DC()[k],e=s.auto&&D.e.find(x=>x.id===s.reg);if(e&&n>0)e.m=n}save();dicTot();try{dicEsUp()}catch(e){}}
 /* v14: más de un pago de la misma deuda en el mismo mes (ej. quincena + prima) */
 const dicBtn=(r,i,rg)=>{if(r.k.replace(/^y:/,'')[0]!=='f')return'';let h='';
  if(r.ex&&r.last&&!rg)h+=`<button type="button" class="lkb" onclick="event.preventDefault();event.stopPropagation();dicDel(${i})">✖ Quitar este pago</button>`;
@@ -789,7 +806,7 @@ const dicBtn=(r,i,rg)=>{if(r.k.replace(/^y:/,'')[0]!=='f')return'';let h='';
  return h?`<small class="sg">${h}</small>`:''};
 function dicAdd(i){const r=DICR[i];if(!r)return;const kk=r.k.replace(/^y:/,'');if(kk[0]!=='f')return;const b=kk.split('~')[0];let n=2;while(DC()[b+'~'+n])n++;DC()[b+'~'+n]={x:1};save();draw()}
 function dicDel(i){const r=DICR[i];if(!r||!r.ex||dicRegK(r.k))return;const e=DC()[r.k];if(e&&e.img){try{imDel(e.img)}catch(x){}}delete DC()[r.k];save();draw()}
-function dicAll(b){DICR.forEach((r,i)=>{if(dicRegK(r.k))return;DC()[r.k]=DC()[r.k]||{};const on=b&&!dicLkd(r)&&!(r.ex&&!dicVal(r))?1:0;DC()[r.k].c=on;const c=$('#dc'+i);if(c)c.checked=!!on});save();dicTot()}
+function dicAll(b){DICR.forEach((r,i)=>{const s=DC()[r.k]=DC()[r.k]||{};if(dicRegK(r.k)){if(!b&&s.auto)dicUnreg(r.k);return}const on=b&&!dicLkd(r)&&!(r.ex&&!dicVal(r))?1:0;s.c=on;if(on&&dicVal(r)>0)dicAuto(r)});save();draw()}
 
 /* ---------- estudio del ingreso (criterio propio, sin mirar las cuotas anteriores) ---------- */
 const ESFIN=/banco|davi|falab|fallab|tarjeta|cooperativ|financ|nequi|addi|rappi|(^|[^a-z])f\s*n\s*h([^a-z]|$)/i;
@@ -827,7 +844,7 @@ function dicView(){
  const fila=(r,i)=>{const v=dicVal(r),sc=dicSec(r),rg=dicRegK(r.k),rE=r.ya||(rg?D.e.find(e=>e.id===DC()[r.k].reg):null),im=(DC()[r.k]||{}).img;
   const sl=im?`<button type="button" class="dsl has" id="ds${i}" onclick="dicVer(${i})" title="Ver lo que indicó el proveedor"><img data-img="${esc(im)}" alt="Pantallazo"></button>`
    :`<button type="button" class="dsl" id="ds${i}" onclick="dicPeg(${i})" title="Pegar el pantallazo de lo que indicó el proveedor (clic aquí y luego Ctrl+V)"><span>📋</span><b>Pegar</b></button>`;
-  return `<div class="dit g${r.g} s${sc}${rg?' rg':''}" id="dr${i}" title="${esc(r.n+' · '+r.sub)}"><div class="dck"><input type="checkbox" id="dc${i}" ${dicOn(r)?'checked':''} onchange="dicC(${i},this.checked)" aria-label="Pagar">${r.g===1?`<button type="button" class="mv" onclick="dicMov(${i})" title="${dicBanco(r)?'Mover a Créditos':'Mover a Bancos y tarjetas'}">${dicBanco(r)?'💼':'🏦'}</button>`:''}</div><label class="nm" for="dc${i}"><b>${esc(r.n)}</b><small>${esc(r.sub)}</small>${rg?`<small class="rgl">${r.ya?'✔ Pagado':'📒 Registrado'} · ${fd(rE.f)}${rE.cu?' · cuota '+rE.cu+(rE.nc?' de '+rE.nc:''):''}</small>`:`<small class="sg"><span id="sg${i}"></span><button type="button" class="lkb" id="lk${i}" onclick="event.preventDefault();event.stopPropagation();dicLk(${i})"></button></small>`}${dicBtn(r,i,rg)}</label>${sl}<div class="dam"><input inputmode="numeric" placeholder="0" value="${v?mil(v):''}" ${r.ya?'readonly ':''}oninput="dicV(${i},this)" aria-label="Valor a pagar"${rg?' readonly':''}><small></small></div></div>`};
+  return `<div class="dit g${r.g} s${sc}${rg?' rg':''}" id="dr${i}" title="${esc(r.n+' · '+r.sub)}"><div class="dck"><input type="checkbox" id="dc${i}" ${dicOn(r)?'checked':''} onchange="dicC(${i},this.checked)" aria-label="Pagar">${r.g===1?`<button type="button" class="mv" onclick="dicMov(${i})" title="${dicBanco(r)?'Mover a Créditos':'Mover a Bancos y tarjetas'}">${dicBanco(r)?'💼':'🏦'}</button>`:''}</div><label class="nm" for="dc${i}"><b>${esc(r.n)}</b><small>${esc(r.sub)}</small>${rg?`<small class="rgl">${r.ya?'✔ Pagado':'📒 Registrado'} · ${fd(rE.f)}${rE.cu?' · cuota '+rE.cu+(rE.nc?' de '+rE.nc:''):''}</small>`:`<small class="sg"><span id="sg${i}"></span><button type="button" class="lkb" id="lk${i}" onclick="event.preventDefault();event.stopPropagation();dicLk(${i})"></button></small>`}${dicBtn(r,i,rg)}</label>${sl}<div class="dam"><input inputmode="numeric" placeholder="0" value="${v?mil(v):''}" ${r.ya?'readonly ':''}oninput="dicV(${i},this)" onchange="dicVC(${i},this)" aria-label="Valor a pagar"${rg&&!(DC()[r.k]||{}).auto?' readonly':''}><small></small></div></div>`};
  const S=[0,1,2,3].map(g=>{const L=DICR.map((r,i)=>({r,i})).filter(o=>dicSec(o.r)===g);
   const esc3='';
   if(!L.length)return{g,n:0,w:esc3?80:0,h:esc3?`<div class="sec"><div class="dgr">${esc3}</div></div>`:''};
@@ -1004,8 +1021,8 @@ function detD(id){
  const cola=all.map((q,i)=>{const reg=anotado(q.id),tarde=!!reg&&!!q.k&&reg.d>q.k;return{q,i,tarde,reg,k:tarde?reg.d:q.k}}).sort((a,b)=>a.k.localeCompare(b.k)||(a.tarde-b.tarde)||((a.tarde&&b.tarde)?a.reg.t-b.reg.t:a.i-b.i));
  cola.forEach(o=>{o.st=estado(o.q.m);{const mv=D.mpg[o.q.kk];o.st.kk=o.q.kk;if(mv===1)o.st={c:'ok',p:100,t:'<span class="tg ok">✅ PAGADO</span>',kk:o.q.kk,man:1};else if(mv===0)o.st={c:'',p:0,t:'<span class="tg no">⏳ NO PAGADO</span>',kk:o.q.kk,man:1}}if(o.tarde)o.st={...o.st,t:o.st.t+`<span class="an">anotado ${fd(o.reg.d).replace(/ \d{4}$/,'')}</span>`}});
  const nPend=cola.filter(o=>o.st.c!=='ok').length;
- const filas=cola.slice().sort((a,b)=>a.i-b.i).map(o=>o.q.h(o.st)).join('');
- const loans=`<div class="gt">🧾 Préstamos (${nP}) · <button class="lk" onclick="nuevoPre(${ei(x.id)})">+ agregar</button></div>`+(nP?`<div class="ex"><table class="pr"><thead><tr><th>Fecha</th><th>Detalle</th><th class="n">Valor</th><th class="mpc">Pagado</th><th></th></tr></thead><tbody>${filas}</tbody><tfoot><tr><td colspan="2">Total prestado</td><td class="n">${fm(tp)}</td><td></td><td></td></tr></tfoot></table></div>`:'<div class="vac">Sin préstamos registrados.</div>');
+ const colaV=cola.filter(o=>vtd||mo(o.q.k)===mes),filas=colaV.slice().sort((a,b)=>a.i-b.i).map(o=>o.q.h(o.st)).join(''),tpV=colaV.reduce((a,o)=>a+o.q.m,0);
+ const loans=`<div class="gt">🧾 Préstamos (${vtd?nP:colaV.length+' de '+nP}) · <button class="lk" onclick="nuevoPre(${ei(x.id)})">+ agregar</button></div><div class="chips" style="margin:0 0 4px"><button onclick="mv(-1)">◀</button><b style="font-size:12.5px;color:var(--mar)">${vtd?'Todos los meses':esc(nm(mes))}</b><button onclick="mv(1)">▶</button><button onclick="vtd=!vtd;draw()">${vtd?'Solo del mes':'Ver todos'}</button></div>`+(nP?(!colaV.length?`<div class="vac">Sin préstamos en ${esc(nm(mes))}. Usa ◀ ▶ o «Ver todos».</div>`:`<div class="ex"><table class="pr"><thead><tr><th>Fecha</th><th>Detalle</th><th class="n">Valor</th><th class="mpc">Pagado</th><th></th></tr></thead><tbody>${filas}</tbody><tfoot><tr><td colspan="2">${vtd?'Total prestado':'Total del mes'}</td><td class="n">${fm(vtd?tp:tpV)}</td><td></td><td></td></tr></tfoot></table></div>`):'<div class="vac">Sin préstamos registrados.</div>');
  const pagos=A.length?`<div class="ex"><table class="pg"><thead><tr><th>Fecha</th><th>Detalle y soportes</th><th class="n">Pagó</th><th></th></tr></thead><tbody>`+A.map(y=>{
   const fl=y.eid?REQ.filter(([k])=>!y[k]).map(a=>a[1].toLowerCase()):[],mp=mpOf(y);
   const z=Object.fromEntries(Object.entries(y).filter(([k,v])=>!(v&&typeof v==='object'&&!Object.keys(v).length)));
@@ -1044,7 +1061,7 @@ function mpSet(k,c){k=decodeURIComponent(k);D.mpg[k]=c?1:0;save();draw()}
 function mpAuto(k){k=decodeURIComponent(k);delete D.mpg[k];save();draw()}
 function delPre(id,i){const x=D.fin.find(y=>y.id===id);if(!x)return;const a=preArr(x),y=a&&a[i];if(!y||!confirm('¿Eliminar este préstamo de '+fm(amt(y))+'?'))return;
  if(!D.ovr[id])D.ovr[id]=JSON.parse(JSON.stringify(a));D.ovr[id].splice(i,1);save();draw()}
-function nuevoPre(id){const x=D.fin.find(y=>y.id===id);if(!x)return;abrir(null);setT('in');$('#ft').value=esDeuda(x)?'d':'p';tipoCh();$('#fp').value=id;perCh()}
+function nuevoPre(id){const x=D.fin.find(y=>y.id===id);if(!x)return;abrir(null);setT('in');$('#ft').value=esDeuda(x)?'d':(x.bk?'c':'p');tipoCh();$('#fp').value=id;perCh()}
 function delDeuda(id){const x=D.fin.find(y=>y.id===id);if(!x||!confirm('¿Eliminar «'+(x.n||'esta deuda')+'» con todos sus pagos y soportes? No se puede deshacer.'))return;
  (x.ab||[]).forEach((y,i)=>D.del.push('p'+id+'_'+i));
  D.e.filter(e=>pidOf(e)===id).forEach(e=>SL.forEach(([k])=>imDel(e[k])));
@@ -1186,7 +1203,7 @@ document.addEventListener('paste',e=>{const it=[...((e.clipboardData&&e.clipboar
 async function pegar(id){pt=id;try{const c=await navigator.clipboard.read();for(const i of c){const t=i.types.find(x=>/^image\//.test(x));if(t){await pegaImg(new File([await i.getType(t)],'p.png',{type:t}));return}}alert('No hay ninguna imagen copiada.')}catch(x){alert('Presiona Ctrl+V ahora (o mantén pulsado y elige Pegar) para pegar la captura.')}}
 
 /* ---------- movimiento (formulario general) ---------- */
-const OP={out:[['g','🧾 Gasto normal'],['d','💳 Pago de una deuda'],['p','🏦 Pago de un préstamo/crédito']],in:[['g','💵 Ingreso normal'],['d','➕ Me prestaron / sube una deuda'],['p','➕ Sube un préstamo/crédito']]};
+const OP={out:[['g','🧾 Gasto'],['d','🧾 Deuda (pago)'],['p','🏦 Préstamo (pago)'],['c','💳 Crédito bancario (pago)']],in:[['g','💵 Ingreso'],['d','➕ Deuda (me prestaron)'],['p','➕ Préstamo'],['c','➕ Crédito bancario']]};
 function tipoCh(){setTimeout(fitSh,0);
  const x=$('#ft').value,l=x==='g';$('#fpw').style.display=l?'none':'block';$('#fkw').style.display=l?'block':'none';
  if(l){cuF();return}const P=D.fin.filter(y=>esDeuda(y)===(x==='d')).sort((a,b)=>nz(a.n||'').localeCompare(nz(b.n||''),'es'));
@@ -1206,7 +1223,7 @@ function abrir(id){
  $('#ff').value=ed?ed.f:(mes===hoy().slice(0,7)?hoy():mes+'-01');$('#fc').value=ed?ed.c:'';$('#fk').value=ed?ed.cat:'';
  {const lk=!!(ed&&!ed.pid);$('#fm').readOnly=lk;$('#fm').style.background=lk?'#f6e8ee':'';$('#fm').title=lk?'🔒 El valor inicial no se modifica. Si te equivocaste, elimina el movimiento y créalo de nuevo.':'';const L=$('#fm').parentNode.firstChild;if(L&&L.nodeType===3)L.textContent=lk?'💵 Valor 🔒 fijo ':'💵 Valor'}
  $('#fm').value=ed?String(Math.round(ed.m)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';$('#fo').value=ed?ed.ob||'':'';
- if(ed&&ed.pid){const p=D.fin.find(y=>y.id===ed.pid);if(p){$('#ft').value=esDeuda(p)?'d':'p';tipoCh();$('#fp').value=p.id}}
+ if(ed&&ed.pid){const p=D.fin.find(y=>y.id===ed.pid);if(p){$('#ft').value=esDeuda(p)?'d':(p.bk?'c':'p');tipoCh();$('#fp').value=p.id}}
  fs={};if(ed)SL.forEach(([k])=>{if(ed[k])fs[k]=ed[k]});renderFS();$('#fn').value='';setMP('#fmp',ed?ed.mp:'');if(ed&&(ed.pid||ed.nc>1))cuSet('fc',ed.cu||0,ed.nc||0);$('#ov').classList.add('on');fitSh();setTimeout(()=>$('#fc').focus(),50)}
 function cerrar(){$('#ov').classList.remove('on')}
 function miles(){this.value=this.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
@@ -1220,7 +1237,7 @@ async function gu(){
   let pv=$('#fp').value,P;
   if(pv==='__new'||!pv){const nn=$('#fn').value.trim();if(!nn){alert('Escribe el nombre de la persona.');return}
    P=D.fin.find(y=>nz(y.n||'')===nz(nn)&&esDeuda(y)===(x==='d'));
-   if(!P){P={id:'loc_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n:nn,tp:x==='d'?'debo':'pre',ab:[]};D.fin.push(P)}}
+   if(!P){P={id:'loc_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n:nn,tp:x==='d'?'debo':'pre',ab:[]};if(x==='c')P.bk=1;D.fin.push(P)}}
   else P=D.fin.find(y=>y.id===pv);
   o.pid=P.id;if(cq.nc)P.nc=cq.nc;if(tp==='out'){o.cu=cq.cu;o.nc=cq.nc}o.cat=tp==='out'?(x==='d'?CO[8]:CO[9]):(x==='d'?CI[2]:CI[1]);
   if(!$('#fc').value.trim())o.c=(tp==='out'?'Pago a ':'Préstamo de ')+P.n}
