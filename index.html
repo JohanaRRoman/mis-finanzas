@@ -1291,14 +1291,13 @@ function saldosInline(){
  const rows=R.length?R.map((r,i)=>'<div class="svr'+(SV.s[r.x.id]?' on':'')+'" data-sv="'+esc(String(r.x.id))+'"><span>'+(i+1)+'</span><span>'+esc(r.x.n||'Sin nombre')+'</span><b>'+fm(r.saldo)+'</b></div>').join(''):'<p class="vac">No hay saldos pendientes 🎉</p>';
  return '<details class="svp" id="svp" open><summary>📋 Saldo total que falta · de menor a mayor</summary><div class="svb">'+rows
  +'<div class="svr svt"><span></span><span>Total a pagar</span><b>'+fm(tot)+'</b></div>'
- +'<div class="svr svs"><span></span><span id="svn">Seleccionado (0)</span><b id="svss">$ 0</b></div>'
- +'<label class="svr"><span>🎁</span><span>Mi prima</span><input id="svpr" inputmode="numeric" placeholder="$ 0" value="'+esc(SV.p)+'"></label>'
- +'<div class="svr svq"><span></span><span id="svl">Te queda</span><b id="svq">—</b></div></div></details>'}
+ +'<div class="svr svs"><span></span><span id="svn">Seleccionado ('+R.filter(r=>SV.s[r.x.id]).length+')</span><b id="svss">'+fm(R.filter(r=>SV.s[r.x.id]).reduce((a,r)=>a+r.saldo,0))+'</b></div>'
+ +'<div class="svr svq"><span></span><span id="svl">Queda por pagar</span><b id="svq" style="color:#157347">'+fm(tot-R.filter(r=>SV.s[r.x.id]).reduce((a,r)=>a+r.saldo,0))+'</b></div></div></details>'}
 function svUpd(){
- const R=svRows(),sel=R.filter(r=>SV.s[r.x.id]),s=sel.reduce((a,r)=>a+r.saldo,0),n=+String(SV.p).replace(/\D/g,''),d=n-s;
+ const R=svRows(),sel=R.filter(r=>SV.s[r.x.id]),s=sel.reduce((a,r)=>a+r.saldo,0),tot=R.reduce((a,r)=>a+r.saldo,0);
  const g=i=>document.getElementById(i);if(!g('svn'))return;
  g('svn').textContent='Seleccionado ('+sel.length+')';g('svss').textContent=fm(s);
- g('svl').textContent=n&&d<0?'⚠ Te faltan':'Te queda';g('svq').textContent=n?fm(Math.abs(d)):'—';g('svq').style.color=n&&d<0?'#c0152f':'#157347'}
+ g('svl').textContent='Queda por pagar';g('svq').textContent=fm(tot-s);g('svq').style.color='#157347'}
 document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('#svp [data-sv]');if(!w)return;
  const id=w.dataset.sv;if(SV.s[id]){delete SV.s[id];w.classList.remove('on')}else{SV.s[id]=1;w.classList.add('on')}svUpd()});
 document.addEventListener('input',e=>{if(e.target.id!=='svpr')return;
@@ -1313,14 +1312,11 @@ function verSaldos(){
  +(R.length?R.map((r,i)=>'<div data-i="'+i+'" style="'+f+'cursor:pointer"><span>'+(i+1)+'</span><span>'+esc(r.x.n||'Sin nombre')+'</span><b style="text-align:right">'+fm(r.saldo)+'</b></div>').join(''):'<p>No hay saldos pendientes.</p>')
  +'</div><div style="'+f+'font-weight:800;background:#fde6ee;border-radius:8px;margin-top:6px"><span></span><span>Total a pagar</span><span style="text-align:right">'+fm(tot)+'</span></div>'
  +'<div style="'+f+'font-weight:800;background:#d9f2e4;border-radius:8px;margin-top:6px"><span></span><span id="vsn">Seleccionado (0)</span><span id="vss" style="text-align:right">$ 0</span></div>'
- +'<label style="'+f+'align-items:center"><span>🎁</span><span>Mi prima</span><input id="vsp" inputmode="numeric" placeholder="$ 0" style="width:100%;box-sizing:border-box;text-align:right;font:inherit;border:1px solid #e7a9c0;border-radius:6px;padding:3px 6px"></label>'
- +'<div style="'+f+'font-weight:800;border:0"><span></span><span id="vsl">Te queda</span><span id="vsq" style="text-align:right">—</span></div>'
+ +'<div style="'+f+'font-weight:800;border:0"><span></span><span id="vsl">Queda por pagar</span><span id="vsq" style="text-align:right;color:#157347">'+fm(tot)+'</span></div>'
  +'<button type="button" class="pl fu" style="margin-top:10px">Cerrar</button></div>';
  const sel=new Set(),q=x=>o.querySelector(x);
- const cal=()=>{const s=[...sel].reduce((a,i)=>a+R[i].saldo,0),n=+q('#vsp').value.replace(/\D/g,''),d=n-s;
-  q('#vsn').textContent='Seleccionado ('+sel.size+')';q('#vss').textContent=fm(s);
-  q('#vsl').textContent=n&&d<0?'⚠ Te faltan':'Te queda';q('#vsq').textContent=n?fm(Math.abs(d)):'—';q('#vsq').style.color=n&&d<0?'#c0152f':'#157347'};
- o.oninput=e=>{if(e.target.id==='vsp'){const n=+e.target.value.replace(/\D/g,'');e.target.value=n?n.toLocaleString('es-CO'):'';cal()}};
+ const cal=()=>{const s=[...sel].reduce((a,i)=>a+R[i].saldo,0);
+  q('#vsn').textContent='Seleccionado ('+sel.size+')';q('#vss').textContent=fm(s);q('#vsq').textContent=fm(tot-s)};
  o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON'){o.remove();return}
   const w=e.target.closest('[data-i]');if(!w)return;const i=+w.dataset.i;
   if(sel.has(i)){sel.delete(i);w.style.background=''}else{sel.add(i);w.style.background='#b9ead0'}cal()};
