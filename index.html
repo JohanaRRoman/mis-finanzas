@@ -102,6 +102,7 @@ input:focus{outline:2px solid var(--bd2)}
 .sh p{font-size:12.5px;color:var(--gr);margin:4px 0}
 .sh .sl{margin-top:6px}
 .tg{display:flex;gap:8px}.tg .pl{flex:1}
+#bi.on{background:#2e9e6b;color:#fff;border-color:#2e9e6b}#bo.on{background:#d6335a;color:#fff;border-color:#d6335a}
 .ac{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 #vi{width:100%;max-height:68vh;object-fit:contain;background:#fff;border:1.5px solid var(--bd);border-radius:12px;display:block}
 @media(max-width:560px){.kp.k3{grid-template-columns:1fr}}
@@ -1213,12 +1214,13 @@ async function pegar(id){pt=id;try{const c=await navigator.clipboard.read();for(
 /* ---------- movimiento (formulario general) ---------- */
 const OP={out:[['g','🧾 Gasto'],['d','🧾 Deuda'],['p','🏦 Préstamo'],['c','💳 Crédito bancario']],in:[['g','💵 Ingreso'],['d','➕ Deuda (me prestaron)'],['p','➕ Préstamo'],['c','➕ Crédito bancario']]};
 function tipoCh(){setTimeout(fitSh,0);
+ {const x0=$('#ft').value;if(tp==='out'&&x0!=='g'&&!(ed&&ed.pid)){setT('in');$('#ft').value=x0;tipoCh();return}}
  const x=$('#ft').value,l=x==='g';$('#fpw').style.display=l?'none':'block';$('#fcw2').style.display=l?'':'none';$('#fkw').style.display=l?'block':'none';
  if(l){cuF();return}const P=D.fin.filter(y=>esDeuda(y)===(x==='d')).sort((a,b)=>nz(a.n||'').localeCompare(nz(b.n||''),'es'));
  $('#fp').innerHTML=P.map(y=>`<option value="${esc(y.id)}">${esc(y.n||'Sin nombre')}</option>`).join('')+'<option value="__new">➕ Persona nueva…</option>';perCh()}
 function perCh(){setTimeout(fitSh,0);$('#fnw').style.display=$('#fp').value==='__new'?'block':'none';cuF()}
-function setT(t){tp=t;
- $('#ft').innerHTML=OP[t].map(([k,n])=>`<option value="${k}">${n}</option>`).join('');tipoCh();$('#bi').className='pl'+(t==='in'?' on':'');$('#bo').className='pl'+(t==='out'?' on':'');
+function setT(t){tp=t;if(!ed)$('#fh').textContent=t==='in'?'+ Nuevo ingreso':'− Nuevo gasto';
+ $('#ft').innerHTML=((t==='out'&&!(ed&&ed.pid))?[['g','🧾 Gasto'],['d','🧾 Deuda nueva'],['p','🏦 Préstamo nuevo'],['c','💳 Crédito nuevo']]:OP[t]).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');tipoCh();$('#bi').className='pl'+(t==='in'?' on':'');$('#bo').className='pl'+(t==='out'?' on':'');
  const u=[...new Set(D.e.filter(x=>x.t===t).map(x=>x.cat))];
  $('#dl').innerHTML=[...new Set((t==='in'?CI:CO).concat(u))].filter(c=>t!=='in'||!/pago/i.test(c)).sort((a,b)=>nz(a).localeCompare(nz(b),'es')).map(c=>`<option value="${esc(c)}">`).join('')}
 function renderFS(){const e=$('#fss');if(!e)return;e.innerHTML=fs.sa?`<button type="button" class="sb ok" onclick="clrFS('sa')" title="Quitar"><img data-img="${esc(fs.sa)}" alt="Pantallazo de la deuda"><span class="lb">✕ Pantallazo de la deuda</span></button>`:`<label class="sb"><b>📷</b>Pantallazo de la deuda<small>valor total · o pega con Ctrl+V</small><input type="file" accept="image/*" hidden onchange="pickFS('sa',this)"></label>`;hid();try{fitSh()}catch(x){}}
@@ -1227,7 +1229,7 @@ function clrFS(k){delete fs[k];renderFS()}
 function abrir(id){
  ed=id?D.e.find(x=>x.id===id):null;
  $('#fh').textContent=ed?'✏️ Editar movimiento':'+ Nuevo movimiento';
- setT(ed?ed.t:(v==='ing'?'in':'out'));
+ setT(ed?ed.t:(v==='gas'?'out':'in'));
  $('#ff').value=ed?ed.f:(mes===hoy().slice(0,7)?hoy():mes+'-01');$('#fc').value=ed?ed.c:'';$('#fk').value=ed?ed.cat:'';
  {const lk=!!(ed&&!ed.pid);$('#fm').readOnly=lk;$('#fm').style.background=lk?'#f6e8ee':'';$('#fm').title=lk?'🔒 El valor inicial no se modifica. Si te equivocaste, elimina el movimiento y créalo de nuevo.':'';const L=$('#fm').parentNode.firstChild;if(L&&L.nodeType===3)L.textContent=lk?'💵 Valor 🔒 fijo ':'💵 Valor'}
  $('#fm').value=ed?String(Math.round(ed.m)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';$('#fo').value=ed?ed.ob||'':'';
