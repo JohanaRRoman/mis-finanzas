@@ -1109,7 +1109,7 @@ function cuUni(p){const u=$('#'+p+'x').checked;$('#'+p+'u').disabled=$('#'+p+'n'
 function cuSet(p,cu,nc){const u=+nc===1;$('#'+p+'x').checked=u;$('#'+p+'u').disabled=$('#'+p+'n').disabled=u;$('#'+p+'u').value=cu||'';$('#'+p+'n').value=nc||'';cuHint(p)}
 function cuSug(pid){const x=D.fin.find(y=>y.id===pid);if(!x)return{cu:0,nc:0};const n=+x.nc||0;let c=infoDeuda(x).ab.length+1;if(n&&c>n)c=n;return{cu:n===1?1:c,nc:n}}
 function cuF(){const w=$('#fcw');if(!w)return;const g=$('#ft').value==='g',dp=!g||tp==='out';w.style.display=dp?'block':'none';if(!dp)return;
- $('#fcuw').style.display='none';$('#fcl').textContent=g?'¿Pago único o a cuotas?':(tp==='out'?'Cuota que estás pagando':'Cuotas de esta deuda o préstamo');
+ $('#fcuw').style.display='none';$('#fcl').textContent=g?(tp==='in'?'¿Cuota única o a cuotas?':'¿Pago único o a cuotas?'):(tp==='out'?'Cuota que estás pagando':'Cuotas de esta deuda o préstamo');$('#fcb1').textContent=tp==='in'?'1️⃣ Cuota única':'1️⃣ Pago único';
  if(g){cuSet('fc',1,1);return}
  const pv=$('#fp').value,s=(pv&&pv!=='__new')?cuSug(pv):{cu:0,nc:0};cuSet('fc',tp==='out'?s.cu:0,s.nc)}
 
@@ -1212,7 +1212,7 @@ function perCh(){setTimeout(fitSh,0);$('#fnw').style.display=$('#fp').value==='_
 function setT(t){tp=t;
  $('#ft').innerHTML=OP[t].map(([k,n])=>`<option value="${k}">${n}</option>`).join('');tipoCh();$('#bi').className='pl'+(t==='in'?' on':'');$('#bo').className='pl'+(t==='out'?' on':'');
  const u=[...new Set(D.e.filter(x=>x.t===t).map(x=>x.cat))];
- $('#dl').innerHTML=[...new Set((t==='in'?CI:CO).concat(u))].sort((a,b)=>nz(a).localeCompare(nz(b),'es')).map(c=>`<option value="${esc(c)}">`).join('')}
+ $('#dl').innerHTML=[...new Set((t==='in'?CI:CO).concat(u))].filter(c=>t!=='in'||!/pago/i.test(c)).sort((a,b)=>nz(a).localeCompare(nz(b),'es')).map(c=>`<option value="${esc(c)}">`).join('')}
 function renderFS(){const e=$('#fss');if(!e)return;e.innerHTML=fs.sa?`<button type="button" class="sb ok" onclick="clrFS('sa')" title="Quitar"><img data-img="${esc(fs.sa)}" alt="Pantallazo de la deuda"><span class="lb">✕ Pantallazo de la deuda</span></button>`:`<label class="sb"><b>📷</b>Pantallazo de la deuda<small>valor total · o pega con Ctrl+V</small><input type="file" accept="image/*" hidden onchange="pickFS('sa',this)"></label>`;hid();try{fitSh()}catch(x){}}
 async function pickFS(k,inp){const f=inp.files[0];if(!f)return;try{fs[k]=await comp(f);renderFS()}catch(e){alert('No pude leer esa imagen. Prueba con un pantallazo JPG o PNG.')}}
 function clrFS(k){delete fs[k];renderFS()}
