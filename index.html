@@ -557,13 +557,17 @@ body:has(.hz){padding:6px}
 <!-- Nueva deuda / préstamo -->
 <div class="ov" id="ov5"><div class="sh">
  <h2 id="nh"></h2>
- <label>👤 Persona o entidad<input id="nn" autocomplete="off" placeholder="Ej. Yenny"></label>
+ <label>👤 Persona o entidad<select id="nsel" onchange="nSel()"></select></label>
+ <label id="nnw">➕ Nombre del proveedor nuevo<input id="nn" autocomplete="off" placeholder="Ej. Yenny"></label>
+ <p id="nex" style="display:none">Se agregará como un <b>nuevo préstamo</b> dentro de esta persona o entidad.</p>
+ <div id="nwr">
  <label>💵 Valor total que se debe<input id="nt" inputmode="numeric" placeholder="0"></label>
  <label>🔢 Número de cuotas<input id="nq" inputmode="numeric" placeholder="Ej. 10 (1 = cuota única)"></label>
  <label>💵 Valor de cada cuota<input id="nv" inputmode="numeric" placeholder="Ej. 585.000 (si lo sabes)"></label>
  <label style="margin-top:8px">🧾 Pantallazo de la factura o de la deuda</label><div class="sl" id="nfs" style="grid-template-columns:1fr"></div>
  <p style="font-size:11.5px;margin:6px 0 0">🔒 El valor total que guardes aquí queda <b>fijo para siempre</b>.</p>
- <div class="ac"><button class="pl" onclick="$('#ov5').classList.remove('on')">Cancelar</button><button class="pl fu" onclick="gdp()">Guardar</button></div>
+ </div>
+ <div class="ac"><button class="pl" onclick="$('#ov5').classList.remove('on')">Cancelar</button><button class="pl fu" id="ngb" onclick="gdp()">Guardar</button></div>
 </div></div>
 
 <!-- Repetir próximo mes -->
@@ -1114,8 +1118,12 @@ function cuF(){const w=$('#fcw');if(!w)return;const g=$('#ft').value==='g',dp=!g
  const pv=$('#fp').value,s=(pv&&pv!=='__new')?cuSug(pv):{cu:0,nc:0};cuSet('fc',tp==='out'?s.cu:0,s.nc)}
 
 /* ---------- nueva deuda / préstamo ---------- */
-function nuevaDP(){$('#nh').textContent=v==='deu'?'🧾 Nueva deuda':'🏦 Nuevo préstamo / crédito';$('#nn').value='';$('#nt').value='';$('#nq').value='';$('#nv').value='';nf=null;renderNF();$('#ov5').classList.add('on');setTimeout(()=>$('#nn').focus(),50)}
+function nuevaDP(){$('#nh').textContent=v==='deu'?'🧾 Nueva deuda':'🏦 Nuevo préstamo / crédito';$('#nn').value='';nLista();$('#nt').value='';$('#nq').value='';$('#nv').value='';nf=null;renderNF();$('#ov5').classList.add('on');setTimeout(()=>$('#nn').focus(),50)}
+function nLista(){const d=v==='deu',L=D.fin.filter(x=>esDeuda(x)===d).sort((a,b)=>nz(a.n||'').localeCompare(nz(b.n||''),'es'));
+ $('#nsel').innerHTML='<option value="__new">➕ Nuevo proveedor…</option>'+L.map(x=>`<option value="${esc(x.id)}">${esc(x.n||'Sin nombre')}</option>`).join('');$('#nsel').value='__new';nSel()}
+function nSel(){const nw=$('#nsel').value==='__new';$('#nnw').style.display=nw?'block':'none';$('#nwr').style.display=nw?'block':'none';$('#nex').style.display=nw?'none':'block';$('#ngb').textContent=nw?'Guardar':'Continuar';if(nw)setTimeout(()=>$('#nn').focus(),50)}
 async function gdp(){
+ {const sv=$('#nsel').value;if(sv&&sv!=='__new'){$('#ov5').classList.remove('on');nuevoPre(sv);return}}
  const n=$('#nn').value.trim(),t=num($('#nt').value);if(!n){alert('Escribe el nombre de la persona o entidad.');return}
   const nq=parseInt($('#nq').value)||0;if(nq<1){alert('Escribe el número de cuotas (1 si es pago único).');return}
  const x={id:'loc_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n,tp:v==='deu'?'debo':'pre',ab:[],nc:nq},vc=num($('#nv').value);if(vc>0)x.vc=vc;
