@@ -501,7 +501,7 @@ body:has(.hz){padding:6px}
  <div class="mm" id="mmw"><button class="pl" onclick="mv(-1)">◀</button><span id="mn"></span><button class="pl" onclick="mv(1)">▶</button></div>
  <div class="tb" id="tbw"><input id="qs" placeholder="🔎 Buscar movimiento..." oninput="q=this.value;draw()">
   <button class="pl fu" onclick="abrir(null)">+ Nueva</button>
-  <button class="pl" id="trw" onclick="$('#ov2').classList.add('on')">📥 Traer del Planificador</button></div>
+  <button class="pl" id="trw" title="Traer del Planificador" aria-label="Traer del Planificador" onclick="$('#ov2').classList.add('on')">📥<span class="xl"> Traer del Planificador</span></button></div>
  <div id="bd"></div>
 </div>
 <input type="file" id="rf" accept=".json" hidden>
@@ -1322,6 +1322,20 @@ try{if(typeof v!=='undefined'&&v==='home'){draw();svUpd()}}catch(x){}
 .svr.svq{font-weight:800;border:0;cursor:default}
 label.svr{cursor:default}
 .svr input{width:100%;box-sizing:border-box;text-align:right;font:inherit;border:1px solid #e7a9c0;border-radius:6px;padding:3px 6px}
+.xhd{display:flex;gap:6px;align-items:center}
+.xhd .pl{min-height:36px;padding:6px 10px;white-space:nowrap}
+@media(max-width:600px){
+ .xl{display:none}
+ .xhd{gap:5px}.xhd .pl{min-width:36px;padding:6px 8px;font-size:16px}
+ .hd{gap:6px;flex-wrap:nowrap}.hd h1{font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hd>.pl.fu{padding:6px 10px;font-size:13px;white-space:nowrap}
+ .tb{gap:6px}.tb input{min-width:0}.tb .pl{padding:6px 10px}
+ .mm{margin:0 0 6px}
+ .kp.k3{gap:5px;margin:4px 0}
+ .kp.k3>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px}
+ .kp.k3 small{font-size:12px}.kp.k3 b{font-size:16px}.kp.k3 em{display:none}
+ .svp{max-width:none}
+}
 .xbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .xbar .pl,.xbox .pl{width:100%;min-height:38px;padding:7px 8px}
 @media(max-width:480px){.xbar{grid-template-columns:1fr 1fr}}
@@ -1403,9 +1417,9 @@ function cambiar(){
  const o=box(`<h3>Cambiar contraseña</h3>${inp('x0','Contraseña actual')}${inp('x1','Nueva (mínimo 4)')}<div class="m"></div><button class="pl fu" data-a="ok">Guardar</button><button class="pl" data-a="no">Cancelar</button>`);
  o.onclick=async e=>{const a=e.target.dataset.a;if(a==='no')o.remove();if(a!=='ok')return;const v=q('#x1',o).value;
   if(p&&!(await chk(q('#x0',o).value,p)))q('.m',o).textContent='La actual no es correcta.';else if(v.length<4)q('.m',o).textContent='Use mínimo 4 caracteres.';else{await setPw(v);o.remove()}}}
-const bar=document.createElement('div');bar.className='xbar';
-[['💾 Guardar todo y respaldo',guardarTodo],['🔑 Contraseña',cambiar],['🔒 Bloquear',()=>location.reload()]].forEach(([t,f])=>{const b=document.createElement('button');b.className='pl';b.textContent=t;b.onclick=f;bar.appendChild(b)});
-q('.pn').prepend(bar);
+const bar=document.createElement('div');bar.className='xhd';
+[['💾','Guardar todo y respaldo',guardarTodo],['🔑','Contraseña',cambiar],['🔒','Bloquear',()=>location.reload()]].forEach(([i,t,f])=>{const b=document.createElement('button');b.className='pl';b.title=t;b.setAttribute('aria-label',t);b.innerHTML=i+'<span class="xl"> '+t+'</span>';b.onclick=f;bar.appendChild(b)});
+{const hd=q('.pn .hd'),ix=hd.querySelector('button');hd.insertBefore(bar,ix)}
 function inicio(){
  if(get(NP)||D.e.length||D.fin.length||D.pen.length){candado();return}
  const o=box(`<h3>Bienvenida a su app de finanzas</h3><p>¿Cómo quiere traer su información? La app anterior no se borra ni se modifica.</p><button class="pl fu" data-a="t">📥 Traer de la app anterior</button><button class="pl" data-a="r">📂 Cargar un respaldo</button><button class="pl" data-a="v">Empezar vacía</button>`,true);
