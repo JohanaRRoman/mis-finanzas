@@ -616,7 +616,7 @@ const CO=['🍽️ Alimentación','🚌 Transporte','💡 Servicios','🏠 Hogar
 const SL=[['sa','Antes de pagar'],['sd','Después de pagar'],['sp','Soporte de pago'],['sx','Otra captura']],REQ=SL.slice(0,3);
 function hoy(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
-D=D&&Array.isArray(D.e)?D:{e:[],del:[]};D.fin=D.fin||[];D.tot=D.tot||{};D.pag=D.pag||{};D.pen=D.pen||[];D.ovr=D.ovr||{};D.xf=D.xf||[];D.dic=D.dic||{};D.dicEs=D.dicEs||{};D.av=D.av||{};D.v0=D.v0||{};D.fac=D.fac||{};D.mpg=D.mpg||{};
+D=D&&Array.isArray(D.e)?D:{e:[],del:[]};D.fin=D.fin||[];D.tot=D.tot||{};D.pag=D.pag||{};D.pen=D.pen||[];D.ovr=D.ovr||{};D.xf=D.xf||[];D.dic=D.dic||{};D.dicEs=D.dicEs||{};D.av=D.av||{};D.v0=D.v0||{};D.fac=D.fac||{};D.mpg=D.mpg||{};D.spl=D.spl||{};
 let vtd=false,nf=null,pf=null;let fs={};const FSL=[['sa','🧾 Deuda / saldo'],['sd','📄 Factura'],['sp','✅ Soporte de pago'],['sx','📎 Otra captura']];
 let vl={},v='home',dv=null,dq='',vp=false,mes=hoy().slice(0,7),q='',ed=null,tp='out',pd=null,np={},fa=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D));try{parent.finCambio&&parent.finCambio()}catch(e){}try{window.nubeCambio&&window.nubeCambio()}catch(e){}}catch(e){alert('No se pudo guardar en este navegador.')}};
@@ -964,7 +964,7 @@ function infoDeuda(x){
  if(!tot){const a=preArr(x);if(a)tot=a.reduce((s,y)=>s+amt(y),0)}
  if(tot||String(x.id).startsWith('loc_'))tot+=aum;
  /* v83: el Valor total es igual al Total prestado (suma de los préstamos que forman la deuda) */
- {const _a=preArr(x),_pr=(_a&&_a.length?_a.reduce((s,y)=>s+amt(y),0):0)+aum;if(_pr>0)tot=_pr}
+ {const _a=preArr(x);if(_a&&_a.length){const _pr=_a.reduce((s,y)=>s+amt(y),0)+aum;if(_pr>0)tot=_pr}else if(!tot&&aum>0)tot=aum}
  const ul=ab.map(y=>y.f||'').sort().pop()||'';
  return {x,ab,pag,tot,saldo:D.pag[x.id]?0:tot?Math.max(0,tot-pag):0,ul,pagada:!!D.pag[x.id]||(tot>0&&pag>=tot)}}
 const v0Ok=id=>((D.v0||{})[id]>0);
@@ -1007,15 +1007,21 @@ function detD(id){
  const PE=D.pen.filter(p=>p.pid===x.id).sort((a,b)=>a.f.localeCompare(b.f));
  const tk=nz((x.n||'').split(/[\s(]+/)[0]);
  const O=tk.length<3?[]:D.e.filter(e=>!e.pid&&!String(e.id).startsWith('p'+x.id+'_')&&nz(e.c+' '+e.cat+' '+(e.ob||'')).includes(tk)).sort((a,b)=>(b.f||'').localeCompare(a.f||''));
- const PA=preArr(x),PR=PA?PA.map((y,i)=>({y,i})):[],nP=PR.length+P.length;
+ const PA=preArr(x),PR=PA?PA.map((y,i)=>({y,i})):[];
+ /* v29: si la deuda se creó solo con su valor inicial (sin lista de préstamos), ese valor sale como una fila propia para que Préstamos, Extracto y Falta por pagar cuadren */
+ {const b0=(PA&&PA.length)?0:r.tot-P.reduce((a,e)=>a+e.m,0);if(b0>0){const f0=(A[0]&&A[0].f)||(P.length?P[P.length-1].f:'')||hoy(),sp=(D.spl||{})[x.id];
+  if(sp&&sp.length>1&&Math.round(sp.reduce((a,m)=>a+m,0))===Math.round(b0))sp.forEach((m,j)=>PR.push({y:{id:'ini'+j,f:f0,c:'Compra '+MES[+f0.slice(5,7)-1].toUpperCase()+' '+(j+1)+' de '+sp.length,m},i:-1,ini:1}));
+  else PR.push({y:{f:f0,c:'Valor inicial de la deuda',m:b0},i:-1,ini:1})}}
+ const nP=PR.length+P.length;
  const tp=PR.reduce((a,o)=>a+amt(o.y),0)+P.reduce((a,e)=>a+e.m,0);
  const RV=['f','d','m','v','val','valor','monto','id'];
  const lines=y=>Object.keys(y).filter(k=>!RV.includes(k)&&typeof y[k]==='string'&&y[k]&&!/^data:/.test(y[k])&&y[k].length<300).map(k=>`<small>${/pago|cuota/i.test(y[k])?'📅':'📝'} ${esc(y[k])}</small>`).join('');
  const btn=(a,b)=>`<div class="bts"><button class="bt" onclick="${a}">✏ Editar</button><button class="bt rd" onclick="${b}">🗑 Eliminar</button></div>`;
  const txt=y=>Object.keys(y).filter(k=>!RV.includes(k)&&typeof y[k]==='string'&&y[k]&&!/^data:/.test(y[k])&&y[k].length<300).map(k=>y[k]).join(' · ');
- const fila=(f,d,x2,m,st,ed,el)=>`<tr class="${st.c}"><td class="f">${esc(fd(f)||f||'sin fecha')}</td><td>${esc(d||'Préstamo')}${st.t}${x2?`<div class="xt">${x2}</div>`:''}</td><td class="n"><b>${fm(m)}</b></td><td class="mpc">${st.kk?`<label class="mpk" title="Marca a mano si está pagado o no"><input type="checkbox" ${st.c==='ok'?'checked':''} onchange="mpSet('${encodeURIComponent(st.kk).replace(/'/g,'%27')}',this.checked)"></label>${st.man?`<button type="button" class="mpa" onclick="mpAuto('${encodeURIComponent(st.kk).replace(/'/g,'%27')}')" title="Marcado por ti · toca para volver al cálculo automático por abonos">✋↺</button>`:''}`:''}</td><td class="xac"><button title="Editar" onclick="${ed}">✏</button><button class="rd" title="Eliminar" onclick="${el}">🗑</button></td></tr>`;
+ const fila=(f,d,x2,m,st,ed,el)=>`<tr class="${st.c}"><td class="f">${esc(fd(f)||f||'sin fecha')}</td><td>${esc(d||'Préstamo')}${st.t}${x2?`<div class="xt">${x2}</div>`:''}</td><td class="n"><b>${fm(m)}</b></td><td class="mpc">${st.kk?`<label class="mpk" title="Marca a mano si está pagado o no"><input type="checkbox" ${st.c==='ok'?'checked':''} onchange="mpSet('${encodeURIComponent(st.kk).replace(/'/g,'%27')}',this.checked)"></label>${st.man?`<button type="button" class="mpa" onclick="mpAuto('${encodeURIComponent(st.kk).replace(/'/g,'%27')}')" title="Marcado por ti · toca para volver al cálculo automático por abonos">✋↺</button>`:''}`:''}</td><td class="xac">${ed.indexOf('splitIni')===0?`<button title="Dividir en compras (una fila por compra)" onclick="${ed}">✂</button>`:`<button title="Editar" onclick="${ed}">✏</button>`}<button class="rd" title="Eliminar" onclick="${el}">🗑</button></td></tr>`;
  const extra=y=>sop(Object.fromEntries(Object.entries(y).filter(([k,v])=>!RV.includes(k)&&v&&typeof v!=='boolean'&&(typeof v==='object'?Object.keys(v).length:/^(data:|https?:)/i.test(v)))));
- const rowPR=(o,st)=>fila(o.y.f||o.y.d,txt(o.y),extra(o.y),amt(o.y),st,`editPre(${ei(x.id)},${o.i})`,`delPre(${ei(x.id)},${o.i})`);
+ const LKI="alert('🔒 El valor inicial queda fijo y no se modifica. Si te equivocaste, elimina esta deuda y créala de nuevo.')";
+ const rowPR=(o,st)=>o.ini?fila(o.y.f,o.y.c,'',amt(o.y),st,'splitIni('+ei(x.id)+')',LKI):fila(o.y.f||o.y.d,txt(o.y),extra(o.y),amt(o.y),st,`editPre(${ei(x.id)},${o.i})`,`delPre(${ei(x.id)},${o.i})`);
  const rowP=(e,st)=>fila(e.f,e.ob||e.c,'',e.m,st,`abrir(${ei(e.id)})`,`del(${ei(e.id)})`);
  let bolsa=r.pag;const full=!!D.pag[x.id];
  const estado=m=>{const c=full?m:Math.min(m,Math.max(0,bolsa));bolsa-=c;
@@ -1027,7 +1033,7 @@ function detD(id){
  cola.forEach(o=>{o.st=estado(o.q.m);{const mv=D.mpg[o.q.kk];o.st.kk=o.q.kk;if(mv===1)o.st={c:'ok',p:100,t:'<span class="tg ok">✅ PAGADO</span>',kk:o.q.kk,man:1};else if(mv===0)o.st={c:'',p:0,t:'<span class="tg no">⏳ NO PAGADO</span>',kk:o.q.kk,man:1}}if(o.tarde)o.st={...o.st,t:o.st.t+`<span class="an">anotado ${fd(o.reg.d).replace(/ \d{4}$/,'')}</span>`}});
  const nPend=cola.filter(o=>o.st.c!=='ok').length;
  const colaV=cola.filter(o=>vtd||mo(o.q.k)===mes),filas=colaV.slice().sort((a,b)=>a.i-b.i).map(o=>o.q.h(o.st)).join(''),tpV=colaV.reduce((a,o)=>a+o.q.m,0);
- const loans=`<div class="gt">🧾 Préstamos (${vtd?nP:colaV.length+' de '+nP}) · <button class="lk" onclick="nuevoPre(${ei(x.id)})">+ agregar</button></div><div class="chips" style="margin:0 0 4px"><button onclick="mv(-1)">◀</button><b style="font-size:12.5px;color:var(--mar)">${vtd?'Todos los meses':esc(nm(mes))}</b><button onclick="mv(1)">▶</button><button onclick="vtd=!vtd;draw()">${vtd?'Solo del mes':'Ver todos'}</button></div>`+(nP?(!colaV.length?`<div class="vac">Sin préstamos en ${esc(nm(mes))}. Usa ◀ ▶ o «Ver todos».</div>`:`<div class="ex"><table class="pr"><thead><tr><th>Fecha</th><th>Detalle</th><th class="n">Valor</th><th class="mpc">Pagado</th><th></th></tr></thead><tbody>${filas}</tbody><tfoot><tr><td colspan="2">${vtd?'Total prestado':'Total del mes'}</td><td class="n">${fm(vtd?tp:tpV)}</td><td></td><td></td></tr></tfoot></table></div>`):'<div class="vac">Sin préstamos registrados.</div>');
+ const loans=`<div class="gt">🧾 Préstamos (${vtd?nP:colaV.length+' de '+nP}) · <button class="lk" onclick="nuevoPre(${ei(x.id)})">+ agregar</button>${PR.some(o=>o.ini)?` · <button class="lk" onclick="splitIni(${ei(x.id)})">✂ dividir en compras</button>`:''}</div><div class="chips" style="margin:0 0 4px"><button onclick="mv(-1)">◀</button><b style="font-size:12.5px;color:var(--mar)">${vtd?'Todos los meses':esc(nm(mes))}</b><button onclick="mv(1)">▶</button><button onclick="vtd=!vtd;draw()">${vtd?'Solo del mes':'Ver todos'}</button></div>`+(nP?(!colaV.length?`<div class="vac">Sin préstamos en ${esc(nm(mes))}. Usa ◀ ▶ o «Ver todos».</div>`:`<div class="ex"><table class="pr"><thead><tr><th>Fecha</th><th>Detalle</th><th class="n">Valor</th><th class="mpc">Pagado</th><th></th></tr></thead><tbody>${filas}</tbody><tfoot><tr><td colspan="2">${vtd?'Total prestado':'Total del mes'}</td><td class="n">${fm(vtd?tp:tpV)}</td><td></td><td></td></tr></tfoot></table></div>`):'<div class="vac">Sin préstamos registrados.</div>');
  const pagos=A.length?`<div class="ex"><table class="pg"><thead><tr><th>Fecha</th><th>Detalle y soportes</th><th class="n">Pagó</th><th></th></tr></thead><tbody>`+A.map(y=>{
   const fl=y.eid?REQ.filter(([k])=>!y[k]).map(a=>a[1].toLowerCase()):[],mp=mpOf(y);
   const z=Object.fromEntries(Object.entries(y).filter(([k,v])=>!(v&&typeof v==='object'&&!Object.keys(v).length)));
@@ -1062,6 +1068,20 @@ function gPre(){
  y[mk]=typeof y[mk]==='string'?String(m):m;if($('#ef').value)y[dk]=$('#ef').value;
  document.querySelectorAll('#efl input').forEach(i=>{y[i.dataset.k]=i.value.trim()});
  save();$('#ov8').classList.remove('on');pe_=null;draw()}
+/* v135: dividir el valor inicial en varias compras para pagar por compra (el total no cambia) */
+function iniBase(x){const aum=D.e.filter(e=>e.pid===x.id&&e.t==='in').reduce((a,e)=>a+e.m,0);return Math.round(infoDeuda(x).tot-aum)}
+function splitIni(id){const x=D.fin.find(y=>y.id===id);if(!x)return;D.spl=D.spl||{};
+ const b0=iniBase(x),r=infoDeuda(x),cur=D.spl[id];
+ if(!(b0>0)||preArr(x)){alert('Esta deuda ya tiene sus préstamos por separado.');return}
+ let def='';if(cur&&cur.length>1)def=cur.map(mil).join('; ');else if(r.pag>0&&r.pag<b0)def=mil(r.pag)+'; '+mil(b0-r.pag);
+ const s=prompt('El valor inicial es '+fm(b0)+'.\nEscribe el valor de cada compra separado por punto y coma (;). Deben sumar '+fm(b0)+'.\nEj: 450.951; 175.440\n(Déjalo vacío para volver a una sola compra.)',def);
+ if(s===null)return;
+ const P=s.split(/\s*[;+]\s*|\s*,\s+|\s+y\s+|\s+/).map(t=>t.trim()).filter(Boolean).map(num);
+ if(P.length<2){delete D.spl[id];save();draw();return}
+ if(P.some(n=>!(n>0))){alert('Todos los valores deben ser mayores que cero.');return}
+ const t=P.reduce((a,n)=>a+n,0);
+ if(Math.round(t)!==b0){alert('Suman '+fm(t)+' y deben sumar '+fm(b0)+(t<b0?' (faltan '+fm(b0-t)+')':' (sobran '+fm(t-b0)+')')+'.');return}
+ D.spl[id]=P;save();draw()}
 function mpSet(k,c){k=decodeURIComponent(k);D.mpg[k]=c?1:0;save();draw()}
 function mpAuto(k){k=decodeURIComponent(k);delete D.mpg[k];save();draw()}
 function delPre(id,i){const x=D.fin.find(y=>y.id===id);if(!x)return;const a=preArr(x),y=a&&a[i];if(!y||!confirm('¿Eliminar este préstamo de '+fm(amt(y))+'?'))return;
@@ -1071,7 +1091,7 @@ function delDeuda(id){const x=D.fin.find(y=>y.id===id);if(!x||!confirm('¿Elimin
  (x.ab||[]).forEach((y,i)=>D.del.push('p'+id+'_'+i));
  D.e.filter(e=>pidOf(e)===id).forEach(e=>SL.forEach(([k])=>imDel(e[k])));
  D.e=D.e.filter(e=>pidOf(e)!==id);
- ((D.av||{})[id]||[]).forEach(a=>imDel(a.img));delete (D.av||{})[id];imDel((D.fac||{})[id]);delete (D.fac||{})[id];delete (D.v0||{})[id];
+ ((D.av||{})[id]||[]).forEach(a=>imDel(a.img));delete (D.av||{})[id];imDel((D.fac||{})[id]);delete (D.fac||{})[id];delete (D.v0||{})[id];delete (D.spl||{})[id];
  D.fin=D.fin.filter(y=>y.id!==id);D.pen=D.pen.filter(p=>p.pid!==id);delete D.tot[id];delete D.pag[id];delete D.ovr[id];
  if(!String(id).startsWith('loc_'))D.xf.push(id);
  save();dv=null;draw()}
@@ -1288,7 +1308,7 @@ async function resp(){
 $('#rf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.e))throw 0;if(!confirm('Esto reemplaza lo que hay ahora por el respaldo ('+o.e.length+' movimientos). ¿Continuar?'))return;
   for(const [id,s] of Object.entries(o.imgs||{}))try{await io('readwrite',st=>st.put(s,id))}catch(x){}
-  D={e:o.e,pen:o.pen||[],del:o.del||[],fin:o.fin||[],tot:o.tot||{},pag:o.pag||{},ovr:o.ovr||{},xf:o.xf||[],dic:o.dic||{},dicEs:o.dicEs||{},av:o.av||{},v0:o.v0||{},fac:o.fac||{}};save();$('#ov6').classList.remove('on');draw()}catch(x){alert('Ese archivo no es un respaldo de finanzas válido.')}e.target.value=''};
+  D={e:o.e,pen:o.pen||[],del:o.del||[],fin:o.fin||[],tot:o.tot||{},pag:o.pag||{},ovr:o.ovr||{},xf:o.xf||[],dic:o.dic||{},dicEs:o.dicEs||{},av:o.av||{},v0:o.v0||{},fac:o.fac||{},mpg:o.mpg||{},spl:o.spl||{}};save();$('#ov6').classList.remove('on');draw()}catch(x){alert('Ese archivo no es un respaldo de finanzas válido.')}e.target.value=''};
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
 draw();
 </script><script>
