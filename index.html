@@ -659,10 +659,12 @@ function idx(){
  $('#ix').innerHTML=it.map(([k,e,t,s])=>`<button class="ix${v===k&&!dv?' on':''}" onclick="ir('${k}')"><span class="ie">${e}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('');
  $('#ov6').classList.add('on')}
 
+/* nombres: primera letra de cada palabra en mayúscula y el resto en minúscula (códigos con números quedan igual) */
+function tt(s){return String(s==null?'':s).split(/(\s+)/).map(w=>/\d/.test(w)?w.toUpperCase():w.toLocaleLowerCase('es').replace(/(^|[-\/.(])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase('es'))).join('')}
 function draw(){
  if(dv&&!D.fin.some(y=>y.id===dv))dv=null;
  const det=!!dv,n=D.e.filter(x=>mo(x.f)===mes).length;
- $('#ti').textContent='💰 Finanzas · '+n;document.body.classList.toggle('dicv',v==='dic'&&!det);$('#mn').textContent=nm(mes);
+ $('#ti').textContent='💰 Finanzas · '+n;document.body.classList.toggle('dicv',v==='dic'&&!det);document.body.classList.toggle('homev',v==='home'&&!det);$('#mn').textContent=nm(mes);
  $('#mmw').style.display=!det&&['home','gas','ing','mov','res'].includes(v)?'flex':'none';
  $('#tbw').style.display=!det&&['home','gas','ing'].includes(v)?'flex':'none';
  $('#trw').style.display=v==='home'?'':'none';
@@ -679,7 +681,7 @@ function draw(){
  else h=home();
  $('#bd').innerHTML=h;ixD();hid();fitDic()}
 /* v7: ajusta el zoom para que Pagos de diciembre quepa completo en la pantalla */
-function fitDic(){const b=document.body;b.style.zoom='';if(!b.classList.contains('dicv'))return;const p=document.querySelector('.pn');if(!p)return;const h=p.offsetHeight+24,H=window.innerHeight;if(h>H&&window.innerWidth>=1000)b.style.zoom=Math.max(.5,(H-2)/h).toFixed(3)}
+function fitDic(){const b=document.body;b.style.zoom='';const hv=b.classList.contains('homev');if(!b.classList.contains('dicv')&&!hv)return;const p=document.querySelector('.pn');if(!p)return;if(hv){const il=document.getElementById('il');if(il&&window.innerWidth>=1000){il.style.maxHeight='';il.style.overflow='';const H0=window.innerHeight,t=il.getBoundingClientRect().top;il.style.maxHeight=Math.max(220,H0-t-24)+'px';il.style.overflow='auto'}}const h=p.offsetHeight+24,H=window.innerHeight;if(h>H&&window.innerWidth>=1000)b.style.zoom=Math.max(.5,(H-2)/h).toFixed(3)}
 window.addEventListener('resize',()=>{fitDic();fitSh()});
 
 /* ---------- inicio ---------- */
@@ -691,9 +693,9 @@ function kpis(R){
  <div><small>Pagado en ${MES[+kp.slice(5)-1]}</small><b>${fm(pm)}</b><em>Mes pasado</em></div></div>`}
 function home(){
  const R=D.fin.map(infoDeuda);
- return kpis(R)+saldosInline()+`<div class="tb"><input placeholder="🔎 Buscar persona o entidad (ej. Yenny)" value="${esc(dq)}" oninput="dq=this.value;ixD()"><button class="pl" id="vp" onclick="vp=!vp;ixD()"></button></div>`+
+ return kpis(R)+'<div class="hgrid"><div class="hL">'+saldosInline()+'</div><div class="hR">'+`<div class="tb"><input placeholder="🔎 Buscar persona o entidad (ej. Yenny)" value="${esc(dq)}" oninput="dq=this.value;ixD()"><button class="pl" id="vp" onclick="vp=!vp;ixD()"></button></div>`+
  (D.fin.length?'':`<div class="vac">Aún no se han cargado tus deudas y préstamos.<br>Pulsa «📥 Traer del Planificador» o abre el ☰ Índice y entra a Deudas o Préstamos para crear una.</div>`)+
- (q?lista(()=>true):'')+`<div id="il"></div>`}
+ (q?lista(()=>true):'')+`<div id="il"></div>`+'</div></div>'}
 function secDP(){
  const d=v==='deu',R=D.fin.filter(x=>esDeuda(x)===d).map(infoDeuda);
  return barra(d?'🧾 Deudas':'🏦 Préstamos y créditos')+kpis(R)+`<div class="tb"><input placeholder="🔎 Buscar persona o entidad" value="${esc(dq)}" oninput="dq=this.value;ixD()"><button class="pl" id="vp" onclick="vp=!vp;ixD()"></button><button class="pl fu" onclick="nuevaDP()">+ ${d?'Nueva deuda':'Nuevo préstamo'}</button></div><div id="il"></div>`}
@@ -705,7 +707,7 @@ function ixD(){
  if(!sec&&!Q&&!vp){el.innerHTML='';return}
  const R=A.filter(r=>(vp||Q||!r.pagada)&&(!Q||nz(r.x.n||'').includes(Q)));
  R.sort((a,b)=>nz(a.x.n||'').localeCompare(nz(b.x.n||''),'es'));
- el.innerHTML=R.length?`<div class="sm">Toca un nombre para ver su registro, sus pagos y soportes.</div>`+R.map(r=>`<div class="cd out" style="cursor:pointer;align-items:center" onclick="abrirD(${ei(r.x.id)})"><div class="tx"><span class="t">${esDeuda(r.x)?'🧾':'🏦'} ${esc(r.x.n||'Sin nombre')}</span><small>${r.pagada?'✅ Pagada · ':''}Pagado ${fm(r.pag)}${r.ul?' · último '+fd(r.ul):''}${cuL(r)}${pn(r.x.id)}</small></div><div class="rt"><span class="am">${r.tot?(r.saldo?fm(r.saldo):'✅'):fm(r.pag)}</span><small style="color:var(--gr)">${r.tot&&r.saldo?'falta':''}</small></div></div>`).join(''):
+ el.innerHTML=R.length?`<div class="sm">Toca un nombre para ver su registro, sus pagos y soportes.</div>`+R.map(r=>`<div class="cd out" style="cursor:pointer;align-items:center" onclick="abrirD(${ei(r.x.id)})"><div class="tx"><span class="t">${esDeuda(r.x)?'🧾':'🏦'} ${esc(tt(r.x.n||'Sin nombre'))}</span><small>${r.pagada?'✅ Pagada · ':''}Pagado ${fm(r.pag)}${r.ul?' · último '+fd(r.ul):''}${cuL(r)}${pn(r.x.id)}</small></div><div class="rt"><span class="am">${r.tot?(r.saldo?fm(r.saldo):'✅'):fm(r.pag)}</span><small style="color:var(--gr)">${r.tot&&r.saldo?'falta':''}</small></div></div>`).join(''):
   `<div class="vac">${Q?'Nadie coincide con «'+esc(dq)+'».':!sec?'No hay resultados.':A.length?'No hay activas 🎉 Usa «Mostrar pagadas» para verlas.':(kd?'Aún no hay deudas. Toca «+ Nueva deuda».':'Aún no hay préstamos. Toca «+ Nuevo préstamo».')}</div>`}
 
 
@@ -777,7 +779,7 @@ function dicLista(){const e=$('#dls');if(!e)return;
  DICR.forEach(r=>{const v=dicVal(r)||0;if(dicOn(r)){ok.push({r,v});sO+=v}else{pe.push({r,v});sP+=v}});
  const az=(a,b)=>nz(a.r.n).localeCompare(nz(b.r.n),'es');ok.sort(az);pe.sort(az);
  const reg=o=>!!(o.r.ya||dicRegK(o.r.k));
- const li=(o,c)=>`<li class="${c}" title="${esc(o.r.n+' · '+o.r.sub)}"><span class="n">${esc(o.r.n)}${c==='mk'?'<em>por registrar</em>':''}</span><span class="v">${o.v?fm(o.v):'sin valor'}</span></li>`;
+ const li=(o,c)=>`<li class="${c}" title="${esc(o.r.n+' · '+o.r.sub)}"><span class="n">${esc(tt(o.r.n))}${c==='mk'?'<em>por registrar</em>':''}</span><span class="v">${o.v?fm(o.v):'sin valor'}</span></li>`;
  /* v94: Pagado = lo marcado con chulo (igual que «Marcado» de arriba); No pagado = sin marcar */
  const cu=L=>L.length+' de '+DICR.length+' pagos',porReg=ok.filter(o=>!reg(o)).length;
  e.innerHTML=`<div class="rs"><h3>Resumen</h3>`
@@ -849,7 +851,7 @@ function dicView(){
  const fila=(r,i)=>{const v=dicVal(r),sc=dicSec(r),rg=dicRegK(r.k),rE=r.ya||(rg?D.e.find(e=>e.id===DC()[r.k].reg):null),im=(DC()[r.k]||{}).img;
   const sl=im?`<button type="button" class="dsl has" id="ds${i}" onclick="dicVer(${i})" title="Ver lo que indicó el proveedor"><img data-img="${esc(im)}" alt="Pantallazo"></button>`
    :`<button type="button" class="dsl" id="ds${i}" onclick="dicPeg(${i})" title="Pegar el pantallazo de lo que indicó el proveedor (clic aquí y luego Ctrl+V)"><span>📋</span><b>Pegar</b></button>`;
-  return `<div class="dit g${r.g} s${sc}${rg?' rg':''}" id="dr${i}" title="${esc(r.n+' · '+r.sub)}"><div class="dck"><input type="checkbox" id="dc${i}" ${dicOn(r)?'checked':''} onchange="dicC(${i},this.checked)" aria-label="Pagar">${r.g===1?`<button type="button" class="mv" onclick="dicMov(${i})" title="${dicBanco(r)?'Mover a Créditos':'Mover a Bancos y tarjetas'}">${dicBanco(r)?'💼':'🏦'}</button>`:''}</div><label class="nm" for="dc${i}"><b>${esc(r.n)}</b><small>${esc(r.sub)}</small>${rg?`<small class="rgl">${r.ya?'✔ Pagado':'📒 Registrado'} · ${fd(rE.f)}${rE.cu?' · cuota '+rE.cu+(rE.nc?' de '+rE.nc:''):''}</small>`:`<small class="sg"><span id="sg${i}"></span><button type="button" class="lkb" id="lk${i}" onclick="event.preventDefault();event.stopPropagation();dicLk(${i})"></button></small>`}${dicBtn(r,i,rg)}</label>${sl}<div class="dam"><input inputmode="numeric" placeholder="0" value="${v?mil(v):''}" ${r.ya?'readonly ':''}oninput="dicV(${i},this)" onchange="dicVC(${i},this)" aria-label="Valor a pagar"${rg&&!(DC()[r.k]||{}).auto?' readonly':''}><small></small></div></div>`};
+  return `<div class="dit g${r.g} s${sc}${rg?' rg':''}" id="dr${i}" title="${esc(r.n+' · '+r.sub)}"><div class="dck"><input type="checkbox" id="dc${i}" ${dicOn(r)?'checked':''} onchange="dicC(${i},this.checked)" aria-label="Pagar">${r.g===1?`<button type="button" class="mv" onclick="dicMov(${i})" title="${dicBanco(r)?'Mover a Créditos':'Mover a Bancos y tarjetas'}">${dicBanco(r)?'💼':'🏦'}</button>`:''}</div><label class="nm" for="dc${i}"><b>${esc(tt(r.n))}</b><small>${esc(r.sub)}</small>${rg?`<small class="rgl">${r.ya?'✔ Pagado':'📒 Registrado'} · ${fd(rE.f)}${rE.cu?' · cuota '+rE.cu+(rE.nc?' de '+rE.nc:''):''}</small>`:`<small class="sg"><span id="sg${i}"></span><button type="button" class="lkb" id="lk${i}" onclick="event.preventDefault();event.stopPropagation();dicLk(${i})"></button></small>`}${dicBtn(r,i,rg)}</label>${sl}<div class="dam"><input inputmode="numeric" placeholder="0" value="${v?mil(v):''}" ${r.ya?'readonly ':''}oninput="dicV(${i},this)" onchange="dicVC(${i},this)" aria-label="Valor a pagar"${rg&&!(DC()[r.k]||{}).auto?' readonly':''}><small></small></div></div>`};
  const S=[0,1,2,3].map(g=>{const L=DICR.map((r,i)=>({r,i})).filter(o=>dicSec(o.r)===g);
   const esc3='';
   if(!L.length)return{g,n:0,w:esc3?80:0,h:esc3?`<div class="sec"><div class="dgr">${esc3}</div></div>`:''};
@@ -866,7 +868,7 @@ async function dicPeg(i){dicPg=i;document.querySelectorAll('.dsl.arm').forEach(e
 function dicLbX(){const o=$('#dlb');if(o)o.classList.remove('on')}
 async function dicVer(i){const r=DICR[i],x=r&&(DC()[r.k]||{}).img;if(!x)return;const s=await imGet(x);if(!s){alert('No encontré la imagen guardada.');return}
  let o=$('#dlb');if(!o){o=document.createElement('div');o.id='dlb';o.className='dlb';o.addEventListener('click',e=>{if(e.target===o)dicLbX()});document.body.appendChild(o)}
- o.innerHTML=`<div class="dlbx"><div class="dlbh"><b>📩 ${esc(r.n)}</b><span>Lo que indicó el proveedor</span><button type="button" class="pl" onclick="dicLbX();dicPeg(${i})">🔄 Cambiar</button><button type="button" class="pl" onclick="dicQuitar(${i})">🗑 Quitar</button><button type="button" class="pl fu" onclick="dicLbX()">✕ Cerrar</button></div><img src="${s}" alt="Pantallazo del proveedor"></div>`;o.classList.add('on')}
+ o.innerHTML=`<div class="dlbx"><div class="dlbh"><b>📩 ${esc(tt(r.n))}</b><span>Lo que indicó el proveedor</span><button type="button" class="pl" onclick="dicLbX();dicPeg(${i})">🔄 Cambiar</button><button type="button" class="pl" onclick="dicQuitar(${i})">🗑 Quitar</button><button type="button" class="pl fu" onclick="dicLbX()">✕ Cerrar</button></div><img src="${s}" alt="Pantallazo del proveedor"></div>`;o.classList.add('on')}
 function dicQuitar(i){const r=DICR[i],e=r&&DC()[r.k];if(!e||!e.img||!confirm('¿Quitar este pantallazo?'))return;imDel(e.img);delete e.img;save();dicLbX();draw()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dicLbX()});
 
@@ -911,7 +913,7 @@ function regMes(){
  const tr=(n,o,a,p,d,chip,cls)=>`<tr class="${cls||''}"><td>${n}${chip?`<em>${chip}</em>`:''}</td><td>${o}</td><td>${a}</td><td class="xp">${p}</td><td class="xd">${d}</td></tr>`;
  return `<div class="rgm">${cab}<div class="xs"><table class="xtb"><thead><tr><th>Deuda / préstamo</th><th>Valor original</th><th>Valor antes de pagar</th><th>Valor de pago</th><th>Valor después de pago</th></tr></thead><tbody>`+
   tr('Total del mes',fm(tO),fm(tA),fm(tP),fm(tD),rows.length+(rows.length===1?' deuda':' deudas'),'xtot')+`<tr class="xgap"><td colspan="5"></td></tr>`+
-  rows.map(o=>tr(esc(o.n),o.o,o.a,o.p,o.d,esc(o.c),o.sp?'nop':'')).join('')+`</tbody></table></div></div>`}
+  rows.map(o=>tr(esc(tt(o.n)),o.o,o.a,o.p,o.d,esc(o.c),o.sp?'nop':'')).join('')+`</tbody></table></div></div>`}
 
 /* ---------- resumen / movimientos ---------- */
 function resumen(T,cur){
@@ -982,7 +984,7 @@ function togPag(id){if(D.pag[id])delete D.pag[id];else D.pag[id]=1;save();draw()
 function fichaD(r,nPend){
  const x=r.x,id=ei(x.id),pc=r.tot?Math.min(100,r.pag/r.tot*100):0,nc=+x.nc||0,fac=(D.fac||{})[x.id],nav=AV(x.id).length;
  const cu=nc?(nc===1?'Pago único':Math.min(cuMax(r),nc)+' de '+nc+' cuotas'):'Cuotas: definir';
- return `<div class="hero"><div class="htop"><button class="hb" title="Volver" onclick="dv=null;draw()">◀</button><div class="hn"><small>${esDeuda(x)?'Deuda':'Préstamo / crédito'}</small><b>${esc(x.n||'Sin nombre')}</b></div>
+ return `<div class="hero"><div class="htop"><button class="hb" title="Volver" onclick="dv=null;draw()">◀</button><div class="hn"><small>${esDeuda(x)?'Deuda':'Préstamo / crédito'}</small><b>${esc(tt(x.n||'Sin nombre'))}</b></div>
  <button class="hb main" onclick="pagar(${id})">＋ Nuevo pago</button><button class="hb" onclick="togPag(${id})">${r.pagada&&D.pag[x.id]?'↩ Reactivar':'✔ Marcar pagada'}</button></div>
  <div class="hk"><div class="big"><small>Falta por pagar</small><b>${r.tot?(r.saldo?fm(r.saldo):'✅ Pagada'):'—'}</b></div>
  <div><small>Pagado</small><b class="g">${fm(r.pag)}</b><em>${r.ab.length} pago(s)</em></div>
@@ -1121,7 +1123,7 @@ function cuF(){const w=$('#fcw');if(!w)return;const g=$('#ft').value==='g',dp=!g
 /* ---------- nueva deuda / préstamo ---------- */
 function nuevaDP(){$('#nh').textContent=v==='deu'?'🧾 Nueva deuda':'🏦 Nuevo préstamo / crédito';$('#nn').value='';nLista();$('#nt').value='';$('#nq').value='';$('#nv').value='';nf=null;renderNF();$('#ov5').classList.add('on');setTimeout(()=>$('#nn').focus(),50)}
 function nLista(){const d=v==='deu',L=D.fin.filter(x=>esDeuda(x)===d).sort((a,b)=>nz(a.n||'').localeCompare(nz(b.n||''),'es'));
- $('#nsel').innerHTML='<option value="__new">➕ Nuevo proveedor…</option>'+L.map(x=>`<option value="${esc(x.id)}">${esc(x.n||'Sin nombre')}</option>`).join('');$('#nsel').value='__new';nSel()}
+ $('#nsel').innerHTML='<option value="__new">➕ Nuevo proveedor…</option>'+L.map(x=>`<option value="${esc(x.id)}">${esc(tt(x.n||'Sin nombre'))}</option>`).join('');$('#nsel').value='__new';nSel()}
 function nSel(){const nw=$('#nsel').value==='__new';$('#nnw').style.display=nw?'block':'none';$('#nwr').style.display=nw?'block':'none';$('#nex').style.display=nw?'none':'block';$('#ngb').textContent=nw?'Guardar':'Continuar';if(nw)setTimeout(()=>$('#nn').focus(),50)}
 async function gdp(){
  {const sv=$('#nsel').value;if(sv&&sv!=='__new'){$('#ov5').classList.remove('on');nuevoPre(sv);return}}
@@ -1217,7 +1219,7 @@ function tipoCh(){setTimeout(fitSh,0);
  {const x0=$('#ft').value;if(tp==='out'&&x0!=='g'&&!(ed&&ed.pid)){setT('in');$('#ft').value=x0;tipoCh();return}}
  const x=$('#ft').value,l=x==='g';$('#fpw').style.display=l?'none':'block';$('#fcw2').style.display=l?'':'none';$('#fkw').style.display=l?'block':'none';
  if(l){cuF();return}const P=D.fin.filter(y=>esDeuda(y)===(x==='d')).sort((a,b)=>nz(a.n||'').localeCompare(nz(b.n||''),'es'));
- $('#fp').innerHTML=P.map(y=>`<option value="${esc(y.id)}">${esc(y.n||'Sin nombre')}</option>`).join('')+'<option value="__new">➕ Persona nueva…</option>';perCh()}
+ $('#fp').innerHTML=P.map(y=>`<option value="${esc(y.id)}">${esc(tt(y.n||'Sin nombre'))}</option>`).join('')+'<option value="__new">➕ Persona nueva…</option>';perCh()}
 function perCh(){setTimeout(fitSh,0);$('#fnw').style.display=$('#fp').value==='__new'?'block':'none';cuF()}
 function setT(t){tp=t;if(!ed)$('#fh').textContent=t==='in'?'+ Nuevo ingreso':'− Nuevo gasto';
  $('#ft').innerHTML=((t==='out'&&!(ed&&ed.pid))?[['g','🧾 Gasto'],['d','🧾 Deuda nueva'],['p','🏦 Préstamo nuevo'],['c','💳 Crédito nuevo']]:OP[t]).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');tipoCh();$('#bi').className='pl'+(t==='in'?' on':'');$('#bo').className='pl'+(t==='out'?' on':'');
@@ -1298,7 +1300,7 @@ function svRows(){return D.fin.map(infoDeuda).filter(r=>r.saldo>0).sort((a,b)=>a
 function saldosInline(){
  const R=svRows(),tot=R.reduce((a,r)=>a+r.saldo,0);
  const ids=new Set(R.map(r=>String(r.x.id)));Object.keys(SV.s).forEach(k=>{if(!ids.has(k))delete SV.s[k]});
- const rows=R.length?R.map((r,i)=>'<div class="svr'+(SV.s[r.x.id]?' on':'')+'" data-sv="'+esc(String(r.x.id))+'"><span>'+(i+1)+'</span><span>'+esc(r.x.n||'Sin nombre')+'</span><b>'+fm(r.saldo)+'</b></div>').join(''):'<p class="vac">No hay saldos pendientes 🎉</p>';
+ const rows=R.length?R.map((r,i)=>'<div class="svr'+(SV.s[r.x.id]?' on':'')+'" data-sv="'+esc(String(r.x.id))+'"><span>'+(i+1)+'</span><span>'+esc(tt(r.x.n||'Sin nombre'))+'</span><b>'+fm(r.saldo)+'</b></div>').join(''):'<p class="vac">No hay saldos pendientes 🎉</p>';
  return '<details class="svp" id="svp" open><summary>📋 Saldo total que falta · de menor a mayor</summary><div class="svb">'+rows
  +'<div class="svr svt"><span></span><span>Total a pagar</span><b>'+fm(tot)+'</b></div>'
  +'<div class="svr svs"><span></span><span id="svn">Seleccionado ('+R.filter(r=>SV.s[r.x.id]).length+')</span><b id="svss">'+fm(R.filter(r=>SV.s[r.x.id]).reduce((a,r)=>a+r.saldo,0))+'</b></div>'
@@ -1319,7 +1321,7 @@ function verSaldos(){
  const f='display:grid;grid-template-columns:28px 1fr 120px;gap:8px;padding:7px 10px;border-bottom:1px solid #f4d3df;';
  o.innerHTML='<div style="background:#fff;border-radius:14px;width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;padding:14px;color:#3a1022">'
  +'<b style="font-size:16px;margin-bottom:8px">📋 Saldo total que falta · de menor a mayor</b><div style="overflow:auto">'
- +(R.length?R.map((r,i)=>'<div data-i="'+i+'" style="'+f+'cursor:pointer"><span>'+(i+1)+'</span><span>'+esc(r.x.n||'Sin nombre')+'</span><b style="text-align:right">'+fm(r.saldo)+'</b></div>').join(''):'<p>No hay saldos pendientes.</p>')
+ +(R.length?R.map((r,i)=>'<div data-i="'+i+'" style="'+f+'cursor:pointer"><span>'+(i+1)+'</span><span>'+esc(tt(r.x.n||'Sin nombre'))+'</span><b style="text-align:right">'+fm(r.saldo)+'</b></div>').join(''):'<p>No hay saldos pendientes.</p>')
  +'</div><div style="'+f+'font-weight:800;background:#fde6ee;border-radius:8px;margin-top:6px"><span></span><span>Total a pagar</span><span style="text-align:right">'+fm(tot)+'</span></div>'
  +'<div style="'+f+'font-weight:800;background:#d9f2e4;border-radius:8px;margin-top:6px"><span></span><span id="vsn">Seleccionado (0)</span><span id="vss" style="text-align:right">$ 0</span></div>'
  +'<div style="'+f+'font-weight:800;border:0"><span></span><span id="vsl">Queda por pagar</span><span id="vsq" style="text-align:right;color:#157347">'+fm(tot)+'</span></div>'
@@ -1377,6 +1379,15 @@ label.svr{cursor:default}
  .dic .dtt,.dic .dtop .dtt{position:static!important}
  .dic .dtop .acc{flex-direction:row;flex-wrap:wrap}
  .dic .dtop .acc .pl{flex:1 1 auto}
+}
+
+/* inicio: todo visible en la pantalla (lista de saldos a la izquierda, deudas a la derecha) */
+@media(min-width:1000px){
+ body.homev .pn{max-width:1320px;padding:12px 16px 14px}
+ body.homev .hgrid{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:12px;align-items:start}
+ body.homev .hL .svp{max-width:none;margin:0}
+ body.homev .hR .tb{margin-top:0}
+ body.homev .svr{padding:3px 6px}
 }
 </style>
 <input type="file" id="xf" accept=".json" hidden>
