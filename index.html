@@ -525,7 +525,7 @@ body:has(.hz){padding:6px}
  <label id="fnw" style="display:none">Nombre de la persona nueva<input id="fn" autocomplete="off" placeholder="Ej. Lleni"></label>
  <label>💳 Medio de pago<select id="fmp"><option>Transferencia</option><option>Nequi</option><option>Efectivo</option></select></label></div>
  <label>📅 Fecha<input type="date" id="ff"></label>
- <label>Concepto<input id="fc" autocomplete="off" oninput="cuHint('fc')"></label>
+ <label id="fcw2">Concepto<input id="fc" autocomplete="off" oninput="cuHint('fc')"></label>
  <label id="fkw">Categoría<input id="fk" list="dl" autocomplete="off"></label>
  <label>💵 Valor<input id="fm" inputmode="numeric" placeholder="0"></label>
  <div id="fcw" style="display:none"><label style="margin-bottom:2px"><span id="fcl">¿Pago único o a cuotas?</span></label><div class="tg seg"><button type="button" class="pl on" id="fcb1" onclick="cuModo('fc',1)">1️⃣ Pago único</button><button type="button" class="pl" id="fcb2" onclick="cuModo('fc',0)">🔢 A cuotas</button></div><div class="tg" id="fcg"><label id="fcuw" style="flex:1">N.º de cuota<input id="fcu" inputmode="numeric" placeholder="1" oninput="cuHint('fc')"></label><label style="flex:1">¿En cuántas cuotas?<input id="fcn" inputmode="numeric" placeholder="Ej. 6" oninput="cuHint('fc')"></label></div><input type="checkbox" id="fcx" hidden checked><div class="sm" id="fct" style="margin:2px 0 8px"></div></div>
@@ -1211,9 +1211,9 @@ document.addEventListener('paste',e=>{const it=[...((e.clipboardData&&e.clipboar
 async function pegar(id){pt=id;try{const c=await navigator.clipboard.read();for(const i of c){const t=i.types.find(x=>/^image\//.test(x));if(t){await pegaImg(new File([await i.getType(t)],'p.png',{type:t}));return}}alert('No hay ninguna imagen copiada.')}catch(x){alert('Presiona Ctrl+V ahora (o mantén pulsado y elige Pegar) para pegar la captura.')}}
 
 /* ---------- movimiento (formulario general) ---------- */
-const OP={out:[['g','🧾 Gasto'],['d','🧾 Deuda (pago)'],['p','🏦 Préstamo (pago)'],['c','💳 Crédito bancario (pago)']],in:[['g','💵 Ingreso'],['d','➕ Deuda (me prestaron)'],['p','➕ Préstamo'],['c','➕ Crédito bancario']]};
+const OP={out:[['g','🧾 Gasto'],['d','🧾 Deuda'],['p','🏦 Préstamo'],['c','💳 Crédito bancario']],in:[['g','💵 Ingreso'],['d','➕ Deuda (me prestaron)'],['p','➕ Préstamo'],['c','➕ Crédito bancario']]};
 function tipoCh(){setTimeout(fitSh,0);
- const x=$('#ft').value,l=x==='g';$('#fpw').style.display=l?'none':'block';$('#fkw').style.display=l?'block':'none';
+ const x=$('#ft').value,l=x==='g';$('#fpw').style.display=l?'none':'block';$('#fcw2').style.display=l?'':'none';$('#fkw').style.display=l?'block':'none';
  if(l){cuF();return}const P=D.fin.filter(y=>esDeuda(y)===(x==='d')).sort((a,b)=>nz(a.n||'').localeCompare(nz(b.n||''),'es'));
  $('#fp').innerHTML=P.map(y=>`<option value="${esc(y.id)}">${esc(y.n||'Sin nombre')}</option>`).join('')+'<option value="__new">➕ Persona nueva…</option>';perCh()}
 function perCh(){setTimeout(fitSh,0);$('#fnw').style.display=$('#fp').value==='__new'?'block':'none';cuF()}
