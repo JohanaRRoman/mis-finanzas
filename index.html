@@ -2,6 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis cuentas</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#d62b6e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="App de finanzas personales con estilo bancario para registrar ingresos, gastos, préstamos y créditos con sus soportes en foto. El inicio muestra lo pendiente, lo pagado y los saldos de menor a mayor.">
 <style>
 :root{--bg:#f7f3ff;--card:#fff;--ink:#14213d;--mut:#5d6880;--ac:#0b4ea2;--ti:#0a2e5c;--ln:#d8dee9;--ok:#0b7a53;--okb:#e2f3ec;--tot:#edf2f9;--hd:#0a2e5c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -500,4 +501,5 @@ window.addEventListener('online',()=>sincronizar());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar()});
 })();
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
