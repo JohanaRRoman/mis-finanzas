@@ -195,7 +195,7 @@ const det=x=>e(x.o||x.cat||(x.t==='pago'?'Pago':'Compra'));
 const ver1=x=>x&&(x.s||[]).some(Boolean)?`<button class="m" onclick="soportes(${x.id})">👁 Ver (${x.s.filter(Boolean).length})</button>`:'';
 const acc=x=>x.virt?'':`<button class="m" aria-label="Editar" onclick="editar(${x.id})">✎</button> <button class="m" aria-label="Eliminar" onclick="quitar(this,${x.id})">✕</button>`;
 const CP=C.filter(x=>!x.int&&!x.aj),CM=vt?CP:CP.filter(x=>x.f.startsWith(ym)),it=sum(C.filter(x=>x.int));
-const vi=a.vi||a.ini||(C[0]?C[0].v:0);if(vi&&!a.vi){a.vi=vi;save()}
+const vi=a.vi||a.ini||(C[0]?C[0].v:0);if(vi&&!a.vi){a.vi=vi;save(true)}
 let s=base;const ex=M.filter(x=>x.t!=='nueva deuda').map(x=>{const p=x.t==='pago';s+=p?-x.v:x.v;return `<tr><td>${fe(x.f)}</td><td>${det(x)}</td><td class="sa">${p?'':f(x.v)}</td><td class="pa">${p?f(x.v):''}</td><td class="sd">${s<0?'− ':''}${f(Math.abs(s))}</td></tr>`}).join('');
 const extra=(okd?[]:a.det||[]).map(d=>`<div class="r"><span>${e(d[1])}<br><small>${e(d[0])}, detalle anotado</small></span><span>${f(+d[2]||0)}</span></div>`).join('')+(a.fotos||[]).map(u=>`<img src="${u}" alt="Soporte de la cuenta">`).join('');
 $('v').innerHTML=`<div class="cab"><div class="ct"><button aria-label="Volver" onclick="cta=0;vt=false;draw()">◀</button><b>${e(a.n)}</b><div class="nav"><button class="m" aria-label="Mes anterior" onclick="vt=false;ym=otro(ym,-1);draw()">◀</button> ${nomMes(ym)} <button class="m" aria-label="Mes siguiente" onclick="vt=false;ym=otro(ym,1);draw()">▶</button> <button class="m" onclick="vt=!vt;draw()">${vt?'Ver el mes':'Ver todos'}</button></div></div>
@@ -266,10 +266,10 @@ function exportar(){const u=URL.createObjectURL(new Blob([JSON.stringify(D)],{ty
 async function importar(file){if(!file)return;try{const o=JSON.parse(await file.text());if(!Array.isArray(o.a)||!Array.isArray(o.m))throw 0;
 $('m').hidden=false;$('m').innerHTML=`<div class="box"><p>Se cargarán ${o.a.length} cuentas y ${o.m.length} movimientos, y reemplazarán lo que hay ahora en Mis cuentas.</p><div class="f"><button onclick="$('m').hidden=true;draw()">Cancelar</button><button class="p" id="si">Importar</button></div></div>`;
 $('si').onclick=()=>{D=o;sel=new Set();cta=0;$('m').hidden=true;save();draw()}}catch{$('m').hidden=false;$('m').innerHTML=`<div class="box"><p>Ese archivo no sirve. Elige datos-para-mis-cuentas.json.</p><button onclick="$('m').hidden=true;draw()">Cerrar</button></div>`}}
-function cobros(){if(!D.p31&&D.a.length){const a=D.a.find(a=>/sistecr/i.test(a.n));const p=a&&D.m.filter(x=>x.c===a.id&&x.t==='pago'&&+x.v===134000&&x.f>='2026-12-01').sort((x,y)=>x.f.localeCompare(y.f)).pop();if(p){p.per='2027-01';D.p31=1;save()}}if(!D.p30&&D.a.length){D.m.forEach(x=>{const a=D.a.find(a=>a.id===x.c);if(a&&/^(claro|sistecredito)$/i.test(a.n.trim())&&x.t==='pago'&&x.f==='2026-12-30'&&!x.per)x.per='2027-01'});D.p30=1;save()}if(!D.p29&&D.a.length){D.m.forEach(x=>{if(x.t==='pago'&&x.f==='2026-12-29'&&!x.per)x.per='2027-01'});D.p29=1;save()}let cambio=false;const act=hoy().slice(0,7);D.a.forEach(a=>{if(!a.fijo2&&a.n.trim().toLowerCase()==='claro'){const conPago=new Set(D.m.filter(x=>x.t==='pago'&&x.ref).map(x=>x.ref));D.m=D.m.filter(x=>!(x.c===a.id&&x.t==='cargo'&&x.f.startsWith('2026-12')&&/internet/i.test(x.o||'')&&!conPago.has(x.id)));
+function cobros(){if(!D.p31&&D.a.length){const a=D.a.find(a=>/sistecr/i.test(a.n));const p=a&&D.m.filter(x=>x.c===a.id&&x.t==='pago'&&+x.v===134000&&x.f>='2026-12-01').sort((x,y)=>x.f.localeCompare(y.f)).pop();if(p){p.per='2027-01';D.p31=1;save(true)}}if(!D.p30&&D.a.length){D.m.forEach(x=>{const a=D.a.find(a=>a.id===x.c);if(a&&/^(claro|sistecredito)$/i.test(a.n.trim())&&x.t==='pago'&&x.f==='2026-12-30'&&!x.per)x.per='2027-01'});D.p30=1;save(true)}if(!D.p29&&D.a.length){D.m.forEach(x=>{if(x.t==='pago'&&x.f==='2026-12-29'&&!x.per)x.per='2027-01'});D.p29=1;save(true)}let cambio=false;const act=hoy().slice(0,7);D.a.forEach(a=>{if(!a.fijo2&&a.n.trim().toLowerCase()==='claro'){const conPago=new Set(D.m.filter(x=>x.t==='pago'&&x.ref).map(x=>x.ref));D.m=D.m.filter(x=>!(x.c===a.id&&x.t==='cargo'&&x.f.startsWith('2026-12')&&/internet/i.test(x.o||'')&&!conPago.has(x.id)));
 a.mensual={items:[['Fijo',36250],['Consumo internet + celular Robinson',128994]],desde:'2026-12',dia:18};a.vi=165244;a.fijo2=1;cambio=true}
 if(!a.sin250&&a.n.trim().toLowerCase()==='claro'){const pg=new Set(D.m.filter(x=>x.t==='pago'&&x.ref).map(x=>x.ref));D.m=D.m.filter(x=>!(x.c===a.id&&x.t==='cargo'&&(x.v===250000||x.v===287000)&&!pg.has(x.id)));a.ini=0;a.det=(a.det||[]).filter(d=>+d[2]!==250000&&+d[2]!==287000);a.vi=165244;a.sin250=1;cambio=true}
-const c=a.mensual;if(!c)return;const it=(c.items||[[c.det||a.n,c.v]]).filter(x=>x[1]>0);if(!it.length)return;for(let m=c.ult?otro(c.ult,1):c.desde;m<=act;m=otro(m,1)){it.forEach(([o,v])=>D.m.push({id:Date.now()+Math.random(),t:'cargo',v,c:a.id,fijo:D.m.some(y=>y.c===a.id&&y.o===o&&y.fijo),n:'',f:m+'-'+String(c.dia).padStart(2,'0'),cat:'',o,s:[]}));c.ult=m;cambio=true}});if(cambio)save()}
+const c=a.mensual;if(!c)return;const it=(c.items||[[c.det||a.n,c.v]]).filter(x=>x[1]>0);if(!it.length)return;for(let m=c.ult?otro(c.ult,1):c.desde;m<=act;m=otro(m,1)){it.forEach(([o,v])=>D.m.push({id:Date.now()+Math.random(),t:'cargo',v,c:a.id,fijo:D.m.some(y=>y.c===a.id&&y.o===o&&y.fijo),n:'',f:m+'-'+String(c.dia).padStart(2,'0'),cat:'',o,s:[]}));c.ult=m;cambio=true}});if(cambio)save(true)}
 function corregir(id){const a=D.a.find(a=>a.id===id);$('m').hidden=false;$('m').innerHTML=`<div class="box"><h3>Corregir valor inicial: ${e(a.n)}</h3><label>Valor inicial correcto<input id="vi" type="number" min="1" value="${a.vi||''}"></label><p><small>Solo cambia este cuadro. No cambia los movimientos ni lo que falta por pagar.</small></p><p id="er" role="alert"></p><div class="f"><button onclick="$('m').hidden=true">Cancelar</button><button class="p" onclick="fijarInicial(${id})">Guardar</button></div></div>`}
 function fijarInicial(id){const v=+$('vi').value;if(!(v>0))return $('er').textContent='Escribe un valor mayor que cero.';D.a.find(a=>a.id===id).vi=v;$('m').hidden=true;save();draw()}
 const items=a=>{const c=a.mensual||{};return c.items||[[c.det||a.n,c.v||0]]};
@@ -394,5 +394,110 @@ b.onclick=()=>{$('m').hidden=false;$('m').innerHTML=`<div class="box">${C[i].inn
 <style>.visor .lupa{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 130px);margin:10px auto 0;cursor:zoom-in}.visor .lupa.z{width:180%;max-width:none;max-height:none;cursor:zoom-out}.visor .vz{overflow:auto;max-height:calc(100vh - 110px)}.fotos.uno{height:auto}.fotos.uno img.g{flex:none!important;width:100%;height:auto;max-height:none}</style>
 <script>
 acVer=function(id){$('m').hidden=false;$('m').innerHTML=`<div class="box visor"><div class="f"><button onclick="$('m').hidden=true">Cerrar</button><small>Toca la imagen para acercarla</small></div><div class="vz"><img class="lupa" src="${D.a.find(x=>x.id===id).ac.foto}" alt="Acuerdo" onclick="this.classList.toggle('z')"></div></div>`};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ---------- Nube: inicio de sesión y sincronización entre equipos ---------- */
+(function(){
+const BASE='miscuentas-nube-base',SUCIO='miscuentas-nube-sucio';
+const lee=k=>{try{return localStorage.getItem(k)}catch(e){return null}},pon=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let uid=null,tm=null,ver=0,cola=Promise.resolve(),parar=null,login=null,aviso=null,subidas=new Set();
+
+const bg=document.createElement('button');
+bg.style.cssText='position:fixed;right:10px;bottom:10px;z-index:5;font-size:12px;padding:6px 12px;max-width:90vw';
+document.body.appendChild(bg);
+const st=(t,mal)=>{bg.textContent=t;bg.style.color=mal?'#b00040':''};
+const hora=()=>new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+
+/* cualquier cambio hecho por la persona queda marcado para subir */
+const guardarLocal=save;
+save=function(auto){guardarLocal();if(auto)return;ver++;pon(SUCIO,'1');if(uid){clearTimeout(tm);tm=setTimeout(sincronizar,1500)}};
+
+if(!window.firebase){st('⚠️ Sin nube (sin conexión)',1);bg.onclick=()=>location.reload();return}
+firebase.initializeApp({apiKey:"AIzaSyD0QdFuyc8URammsV60MRsNvWvvby9XM_A",authDomain:"mis-finanzas-27130.firebaseapp.com",projectId:"mis-finanzas-27130",storageBucket:"mis-finanzas-27130.firebasestorage.app",messagingSenderId:"183126373924",appId:"1:183126373924:web:7eb64dfc8b565626520ab1"});
+const auth=firebase.auth(),fdb=firebase.firestore();
+/* se usa el mismo espacio de la app anterior, con nombres "cuentas-" para no tocar sus datos */
+const doc=(c,id)=>fdb.collection('usuarios').doc(uid).collection(c).doc(id);
+const meta=()=>doc('datos','cuentas-meta');
+
+const huella=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].slice(0,16).map(b=>b.toString(16).padStart(2,'0')).join('');
+/* las fotos se guardan una por una y solo se suben la primera vez */
+async function empacar(){
+ const texto=JSON.stringify(D),fotos=new Map();
+ for(const u of new Set(texto.match(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g)||[]))fotos.set(u,await huella(u));
+ let js=texto;for(const [u,h] of fotos)js=js.split('"'+u+'"').join('"nube:'+h+'"');
+ return{js,fotos}}
+async function subir(esperado){
+ const v0=ver,{js,fotos}=await empacar();
+ for(const [u,h] of fotos){if(subidas.has(h))continue;if(u.length>1000000)throw new Error('foto');await doc('img','cuentas-'+h).set({d:u});subidas.add(h)}
+ const t=Date.now(),n=Math.ceil(js.length/300000);
+ const paso=await fdb.runTransaction(async tx=>{
+  const s=await tx.get(meta());
+  if((s.exists?s.data().t:0)!==esperado)return false;
+  for(let i=0;i<n;i++)tx.set(doc('datos','cuentas-p'+i),{s:js.slice(i*300000,(i+1)*300000)});
+  tx.set(meta(),{t,n});return true});
+ if(!paso)return false;
+ pon(BASE,String(t));if(ver===v0)pon(SUCIO,'0');else{clearTimeout(tm);tm=setTimeout(sincronizar,1500)}
+ return true}
+async function bajar(m){
+ st('☁️ Bajando datos…');
+ const v0=ver;let js='';
+ for(let i=0;i<m.n;i++)js+=(await doc('datos','cuentas-p'+i).get()).data().s;
+ const tengo=new Map();
+ for(const [u,h] of (await empacar()).fotos)tengo.set(h,u);
+ for(const h of new Set((js.match(/"nube:[0-9a-f]{32}"/g)||[]).map(x=>x.slice(6,-1)))){
+  const u=tengo.get(h)||(await doc('img','cuentas-'+h).get()).data().d;
+  subidas.add(h);js=js.split('"nube:'+h+'"').join(JSON.stringify(u))}
+ const nuevo=JSON.parse(js);
+ if(!Array.isArray(nuevo.a)||!Array.isArray(nuevo.m))throw new Error('datos');
+ if(ver!==v0){clearTimeout(tm);tm=setTimeout(sincronizar,500);return}
+ if(db)db.transaction('k','readwrite').objectStore('k').put(D,'respaldo');
+ D=nuevo;sel=new Set();pon(BASE,String(m.t));pon(SUCIO,'0');guardarLocal();draw()}
+
+const propios=()=>D.m.some(x=>x.t==='pago'||x.t==='nueva deuda'||(x.s||[]).some(Boolean));
+const capa=html=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#06122499;z-index:20;display:grid;place-items:center;padding:14px';o.innerHTML='<div class="box" style="width:100%;max-width:420px">'+html+'</div>';document.body.appendChild(o);return o};
+function elegir(m){return new Promise(res=>{
+ aviso=capa(`<h3>Los datos no coinciden</h3><p>Este equipo y la nube tienen cambios diferentes. ¿Cuáles quieres conservar? Los otros se reemplazan.</p><p>Este equipo: <b>${D.m.filter(x=>x.t==='pago').length} pagos</b><br>Nube: guardada el <b>${new Date(m.t).toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'})}</b></p><div class="f"><button data-r="nube">Usar los de la nube</button><button data-r="aqui">Usar los de este equipo</button><button data-r="">Decidir después</button></div>`);
+ aviso.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;aviso.remove();aviso=null;res(b.dataset.r)}})}
+
+async function revisar(manual){
+ if(!uid||!D)return;
+ try{
+  const s=await meta().get({source:'server'}),m=s.exists?s.data():null,base=+lee(BASE)||0,sucio=lee(SUCIO)==='1';
+  if(!m){
+   if(!propios()&&!manual)return st('☁️ Nube vacía · entra primero en el equipo con tus datos');
+   st('☁️ Guardando…');if(!await subir(0))return sincronizar()}
+  else if(m.t===base){
+   if(sucio){st('☁️ Guardando…');if(!await subir(base))return sincronizar()}}
+  else if(base?!sucio:!propios())await bajar(m);
+  else{
+   const r=await elegir(m);
+   if(r==='nube')await bajar(m);
+   else if(r==='aqui'){st('☁️ Guardando…');if(!await subir(m.t))return sincronizar()}
+   else return st('⚠️ Sin sincronizar · toca para decidir',1)}
+  st('☁️ Sincronizado '+hora())
+ }catch(e){console.error(e);st(e.message==='foto'?'⚠️ Hay una foto muy pesada: no se sincronizó':e.code==='permission-denied'?'⚠️ Firebase no dio permiso':'⚠️ Sin sincronizar · toca para reintentar',1)}}
+/* una sincronización a la vez */
+function sincronizar(manual){return cola=cola.then(()=>revisar(manual===true))}
+
+function entrar(){
+ login=capa('<h3>☁️ Mis cuentas</h3><p>Inicia sesión para sincronizar tus datos.</p><div style="display:grid;gap:8px"><input type="email" placeholder="Correo" autocomplete="username"><input type="password" placeholder="Contraseña de la nube" autocomplete="current-password"><p role="alert" style="margin:0"></p><button class="p">Entrar</button><button>Ahora no</button></div>');
+ const [c,p]=login.querySelectorAll('input'),[ok,no]=login.querySelectorAll('button'),al=login.querySelector('[role=alert]');
+ const ir=async()=>{al.textContent='Entrando…';try{await auth.signInWithEmailAndPassword(c.value.trim(),p.value)}catch(e){al.textContent=/network/.test(e.code)?'Sin conexión a internet.':'Correo o contraseña incorrectos.'}};
+ ok.onclick=ir;p.onkeydown=e=>{if(e.key==='Enter')ir()};no.onclick=()=>{login.remove();login=null}}
+bg.onclick=()=>{if(uid)sincronizar(true);else if(!login)entrar()};
+function arrancar(u){
+ if(!D)return setTimeout(()=>arrancar(u),100);
+ if(parar){parar();parar=null}
+ if(!u){uid=null;st('☁️ Sin sesión · toca para entrar',1);if(!login)entrar();return}
+ uid=u.uid;if(login){login.remove();login=null}
+ st('☁️ Conectando…');sincronizar();
+ parar=meta().onSnapshot(s=>{if(s.exists&&!s.metadata.hasPendingWrites&&s.data().t!==(+lee(BASE)||0))sincronizar()},()=>{})}
+auth.onAuthStateChanged(arrancar);
+window.addEventListener('online',()=>sincronizar());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar()});
+})();
 </script>
 </body></html>
