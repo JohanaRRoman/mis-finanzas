@@ -118,7 +118,7 @@ main{max-width:none;margin:8px 10px;padding:10px}
 .prio .izq details .f{display:grid;gap:8px}
 @media(max-width:900px){.pg,.prio .dos{grid-template-columns:minmax(0,1fr)}}
 .prio .tb input{width:120px;padding:5px 10px}.prio .tb .tq{width:80px}.prio .tb td{padding:4px 6px;font-size:13px}
-.k .c.prox{background:#fdf3d6}.k .c.prox b{color:#8a6412!important}
+.k{align-items:start}.k .c.prox{background:#fdf3d6}.k .c.prox b{color:#8a6412!important}
 #m:has(.flota){background:transparent;pointer-events:none}#m .flota{pointer-events:auto;box-shadow:0 8px 30px #0004;max-height:85vh;overflow:auto}
 
 .box.mesp{width:97vw;max-width:1700px;max-height:95vh;overflow:auto;padding:12px}.mesp p{margin:6px 0}
@@ -246,7 +246,7 @@ const fotos=x=>`<div class="fotos">${x.s.filter(Boolean).map(u=>`<img src="${u}"
 const mesPago=()=>ym<'2027-01'?'2027-01':ym;
 const cuotas=m=>D.a.map(a=>{const p=sum(mov(a.id,'pago').filter(x=>x.per===m&&!(a.ac&&a.ac.ya||[]).includes(x.id)));let c=0;if(esClaro(a)&&a.mensual){c=a.cuota||0;}else c=Math.min(a.cuota||0,debe(a)+p);return{a,c,p,f:Math.max(0,c-p),sin:!c&&debe(a)>0}}).filter(r=>r.c||r.p||r.sin);
 const mesCorto=m=>nomMes(m).split(' ')[0];
-function cuadroMes(){const m=mesPago(),L=cuotas(m),n=L.filter(r=>r.sin).length;return `<div class="c prox" role="button" tabindex="0" style="cursor:pointer" onclick="verMes('${m}')" onkeydown="if(event.key==='Enter')this.click()">A pagar en ${mesCorto(m)} · ver ›<b class="big">${f(L.reduce((t,r)=>t+r.f,0))}</b><small>Pagado ${f(L.reduce((t,r)=>t+r.p,0))}${n?' · faltan '+n+' cuota(s) por escribir':''}</small></div>`}
+function cuadroMes(){const m=mesPago(),L=cuotas(m),P=L.filter(r=>r.f>0).sort((x,y)=>y.f-x.f),S=L.filter(r=>r.sin&&!r.p),li=(n,v)=>`<small style="display:flex;justify-content:space-between;gap:8px"><span>${e(n)}</span><span>${v}</span></small>`;return `<div class="c prox" role="button" tabindex="0" style="cursor:pointer" onclick="verMes('${m}')" onkeydown="if(event.key==='Enter')this.click()">A pagar en ${mesCorto(m)} · ver ›<b class="big">${f(L.reduce((t,r)=>t+r.f,0))}</b><small>Pagado ${f(L.reduce((t,r)=>t+r.p,0))}</small>${P.length||S.length?`<div style="margin-top:6px;border-top:1px solid #ebd590;padding-top:4px"><small style="display:block;font-weight:700">Falta por pagar:</small>${P.map(r=>li(r.a.n,f(r.f))).join('')}${S.map(r=>li(r.a.n,'sin cuota escrita')).join('')}</div>`:''}</div>`}
 let vm='';const mesAbierto=()=>{const b=document.querySelector('#m [data-mes]');return !$('m').hidden&&b?b.dataset.mes:''};
 function celdaSop(a,m){return mov(a.id,'pago').filter(x=>x.per===m).map(x=>`<div class="sop">${(x.s||[]).some(Boolean)?`<button class="m" onclick="vm='${m}';soportes(${x.id})">👁 Ver imagen</button>`:'<small>⚠️ Sin imagen</small>'}</div>`).join('')||'—'}
 const ingresos=m=>D.ing&&D.ing[m]||[['Salario',D.presu||0]];
@@ -781,4 +781,13 @@ if(D)icono();
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<style>.k{align-items:stretch}.falta{margin-top:10px;background:#fdf3d6}.falta .r{display:flex;justify-content:space-between;gap:12px;padding:6px 4px;border-bottom:1px solid #ebd590}.falta .r:last-child{border:0}</style>
+<script>
+(()=>{const antes=draw;
+function ordenar(){const v=$('v'),c=v.querySelector('.k .c.prox'),lista=c&&c.querySelector(':scope>div'),res=v.querySelector('#res');if(!lista||!res)return;
+const p=document.createElement('div');p.className='c falta';p.innerHTML='<b>🗓️ Falta por pagar en '+mesCorto(mesPago())+'</b>';
+[...lista.children].slice(1).forEach(f=>{f.className='r';f.removeAttribute('style');p.appendChild(f)});lista.remove();res.after(p)}
+draw=function(){antes();ordenar()};
+if(D&&$('v').querySelector('.k'))ordenar();})();
+</script>
 </body></html>
